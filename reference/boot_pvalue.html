@@ -27,7 +27,7 @@ non-positive-definite covariance difference)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">polychoice</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -188,7 +188,7 @@ bootstrap distribution ignores the clustering.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Hausman-McFadden test of IIA (variance difference) -- parametric bootstrap, 99 replicates </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  alternative statistic df p.value   psd n_restricted p.boot</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            b     1.537  6   0.957 FALSE          483   0.39</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Note: psd = FALSE: the covariance difference is not positive semi-definite. A negative statistic is no evidence against IIA (p-value 1); a positive one is unreliable (the difference form over-rejects); use vcov = "joint". </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Note: psd = FALSE: the covariance difference is not positive semi-definite. A negative statistic gets p-value 1 (Hausman and McFadden's convention), though violations of IIA can also give negative values; a positive one is unreliable (the difference form over-rejects). Use vcov = "joint". </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

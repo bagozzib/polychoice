@@ -19,7 +19,7 @@ parameters (Hausman and McFadden 1984)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">polychoice</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,11 @@ parameters (Hausman and McFadden 1984).</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">hausman_mcfadden</span><span class="op">(</span><span class="va">object</span>, drop <span class="op">=</span> <span class="cn">NULL</span>, vcov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"difference"</span>, <span class="st">"joint"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">hausman_mcfadden</span><span class="op">(</span></span>
+<span>  <span class="va">object</span>,</span>
+<span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"difference"</span>, <span class="st">"joint"</span>, <span class="st">"fitted"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -75,9 +79,9 @@ parameters (Hausman and McFadden 1984).</p>
 
 <dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
 <dd><p>A fitted <code><a href="mnl.html">mnl()</a></code> model with at least three alternatives.
-A fit with diverging coefficients (separation) draws a warning: the
-contrasts then compare estimates that do not exist and can reject
-spuriously.</p></dd>
+A fit with diverging coefficients (separation) draws a warning, and the
+test leaves the diverging directions out of its comparisons (see
+Details).</p></dd>
 
 
 <dt id="arg-drop">drop<a class="anchor" aria-label="anchor" href="#arg-drop"></a></dt>
@@ -86,14 +90,17 @@ all of them.</p></dd>
 
 
 <dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
-<dd><p><code>"difference"</code> (default) or <code>"joint"</code>; see Details.</p></dd>
+<dd><p><code>"difference"</code> (default), <code>"fitted"</code>, or <code>"joint"</code>; see Details.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame of class <code>"iia_test"</code> with one row per dropped
 alternative: <code>alternative</code>, <code>statistic</code>, <code>df</code>, <code>p.value</code>, <code>psd</code> (was the
-covariance of the difference positive semi-definite), and <code>n_restricted</code>.</p>
+covariance of the difference positive semi-definite), and <code>n_restricted</code>.
+Where diverging directions were left out, the attribute <code>"hm_left_out"</code>
+holds, for each such row's alternative, their number (<code>rank</code>) and the
+coefficients that move along them (<code>terms</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -108,18 +115,66 @@ observed information (the form the Hausman lemma requires; the fit's own
 robust or cluster covariance is not used here). The difference of covariance
 matrices need not be positive semi-definite in finite samples; the result
 then reports <code>psd = FALSE</code>, a negative statistic is shown as computed, and
-its p-value is 1 (Hausman and McFadden 1984, p. 1226, and Long and Freese
-2014 read a negative statistic as no evidence against IIA). A positive
-statistic with <code>psd = FALSE</code> is unreliable: in the package's size study the
-difference form rejected well above the nominal level. It stays the default
-because it is the form the literature and Stata's <code>hausman</code> report, so that
-published values can be reproduced; the joint form is the one to rely on.
+its p-value is 1, the convention of Hausman and McFadden (1984, p. 1226)
+and Long and Freese (2014). Vijverberg (2011) shows that violations of IIA
+can also produce large negative values, so a negative statistic is not
+evidence for IIA either. A positive statistic with <code>psd = FALSE</code> is
+unreliable: in the package's size study the difference form rejected well
+above the nominal level. It stays the default because it is the form the
+literature and Stata's <code>hausman</code> report, so that published values can be
+reproduced.
+<code>vcov = "fitted"</code> is Vijverberg's (2011) \(\hat H\), the alternative
+Hausman and McFadden (1984, p. 1226) mention: the contrast is the same, and
+the restricted estimator's covariance is the inverse of its expected
+information at the full-model estimate, with every case counted with the
+full model's fitted probabilities of the alternatives kept (in place of the
+cases that chose them). Both covariances are then evaluated at the same
+estimate, and their difference is positive semi-definite by construction.
+Vijverberg finds its small-sample distribution close to the chi-square in
+his designs, which have continuous covariates, where the difference
+form's is not. It can be far from the chi-square where the full model adds
+little information over the restricted one in some directions, so that
+the covariance difference is nearly singular relative to the full model's
+covariance; with case-specific covariates only, binary ones in
+particular, that information comes only from the curvature of the logit.
+On the <code>pa2006</code> data of the IIA vignette, with the choices simulated from
+the fitted model so that IIA holds, it rejected 64 percent of the time at
+the 5 percent level when abstention was dropped (median 37 on 16 degrees
+of freedom), against 0.5 percent for the joint form and 3.2 percent for
+the difference form. Small and Hsiao (1985, Table 1 and p. 625) report
+values of 1,583 and 1,436 from it, "sometimes ridiculous results" where
+the covariance difference is nearly singular, and Vijverberg (2011,
+Appendix E) shows that changes in the seventh digit of the estimates can
+then move it drastically. <code><a href="boot_pvalue.html">boot_pvalue()</a></code> calibrates it. Like the
+difference form, it takes the cases as independent.
 <code>vcov = "joint"</code> instead estimates the covariance of the difference from the
 stacked per-case scores of the two fits (the seemingly-unrelated-estimation
 device of Weesie 1999; Stata's <code>mlogtest, suest</code>): \(V_r + V_f - C - C'\)
 with the sandwich covariances and cross-covariance, positive semi-definite
-by construction and valid with heteroskedasticity and, when the fit has a
-<code>cluster</code>, clustering.</p>
+by construction and valid with heteroskedasticity. Vijverberg (2011) finds
+it very conservative in small samples and, after size correction, less
+powerful than \(\hat H\). On a fit whose covariance is clustered
+(<code>se = "cluster"</code>) its scores are summed by cluster, and its chi-square
+reference holds as the number of clusters \(G\) grows. The covariance
+then has rank at most \(G - 1\) (the scores sum to zero at the
+estimates), so where \(G\) is not larger than the number of restricted
+parameters the statistic is <code>NA</code>, with a warning. With \(G\) only a few
+times that number it rejects well above the nominal level: in the
+package's checks, with 5 restricted parameters and the cases independent,
+18 percent of the time at the 5 percent level with 20 clusters and 10
+percent with 60.</p>
+<p>On a fit with diverging coefficients (quasi-complete separation) the
+estimates do not exist along the diverging directions, and a contrast
+through them compares the points where the two optimizers stopped. Each
+row then leaves out the directions along which either fit diverges: the
+full fit's, as far as they involve the restricted parameters, and the
+restricted fit's own, which can arise when the cases that chose the
+dropped alternative are removed. The contrast is compared on the other
+directions, with each fit's covariance the inverse of its information
+there, and the degrees of freedom are reduced by the number of directions
+left out. This is how <code><a href="fp_tests.html">fp_tests()</a></code> treats \(Q_1\). A row whose every
+direction is left out is <code>NA</code>. The statistic does not depend on how far
+out the optimizers stopped.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -130,6 +185,10 @@ multinomial logit model. <em>Econometrica</em>, 52, 1219-1240.
 sandwich estimator. <em>Stata Technical Bulletin</em>, 52, 34-47.</p>
 <p>Long, J.S. and Freese, J. (2014). <em>Regression Models for Categorical
 Dependent Variables Using Stata</em>, 3rd ed. Stata Press.</p>
+<p>Small, K.A. and Hsiao, C. (1985). Multinomial logit specification tests.
+<em>International Economic Review</em>, 26, 619-627. <a href="https://doi.org/10.2307/2526707" class="external-link">doi:10.2307/2526707</a></p>
+<p>Vijverberg, W.P.M. (2011). Testing for IIA with the Hausman-McFadden test.
+IZA Discussion Paper 5826, Institute for the Study of Labor, Bonn.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -154,7 +213,14 @@ Dependent Variables Using Stata</em>, 3rd ed. Stata Press.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            b     0.027  6   1.000 FALSE          731</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            c     1.059  6   0.983  TRUE          952</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            d   -66.907  6   1.000 FALSE          946</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Note: psd = FALSE: the covariance difference is not positive semi-definite. A negative statistic is no evidence against IIA (p-value 1); a positive one is unreliable (the difference form over-rejects); use vcov = "joint". </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Note: psd = FALSE: the covariance difference is not positive semi-definite. A negative statistic gets p-value 1 (Hausman and McFadden's convention), though violations of IIA can also give negative values; a positive one is unreliable (the difference form over-rejects). Use vcov = "joint". </span>
+<span class="r-in"><span><span class="fu">hausman_mcfadden</span><span class="op">(</span><span class="va">m</span>, vcov <span class="op">=</span> <span class="st">"fitted"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Hausman-McFadden test of IIA (covariance at the full-model estimates, Vijverberg's H-hat) </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  alternative statistic df p.value  psd n_restricted</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            a     3.956  6   0.683 TRUE          971</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            b     5.055  6   0.537 TRUE          731</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            c     5.664  6   0.462 TRUE          952</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            d     4.567  6   0.600 TRUE          946</span>
 <span class="r-in"><span><span class="fu">hausman_mcfadden</span><span class="op">(</span><span class="va">m</span>, drop <span class="op">=</span> <span class="st">"b"</span>, vcov <span class="op">=</span> <span class="st">"joint"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Hausman-McFadden test of IIA (joint (suest) covariance) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  alternative statistic df p.value  psd n_restricted</span>

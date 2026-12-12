@@ -154,6 +154,6 @@ boot_pvalue(m, hausman_mcfadden, B = 99, drop = "b")
 #> Hausman-McFadden test of IIA (variance difference) -- parametric bootstrap, 99 replicates 
 #>  alternative statistic df p.value   psd n_restricted p.boot
 #>            b     1.537  6   0.957 FALSE          483   0.39
-#> Note: psd = FALSE: the covariance difference is not positive semi-definite. A negative statistic is no evidence against IIA (p-value 1); a positive one is unreliable (the difference form over-rejects); use vcov = "joint". 
+#> Note: psd = FALSE: the covariance difference is not positive semi-definite. A negative statistic gets p-value 1 (Hausman and McFadden's convention), though violations of IIA can also give negative values; a positive one is unreliable (the difference form over-rejects). Use vcov = "joint". 
 # }
 ```

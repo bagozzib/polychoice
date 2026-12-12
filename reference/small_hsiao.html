@@ -31,7 +31,7 @@ chi-square and rejects far too often."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">polychoice</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -116,13 +116,16 @@ is restored afterwards.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame of class <code>"iia_test"</code> with one row per split and
 dropped alternative: <code>split</code>, <code>alternative</code>, <code>statistic</code>, <code>df</code>, <code>p.value</code>,
-and <code>separated</code> (a fit behind that row has diverging coefficients in an
-equation the statistic uses: the quasi-separation of a half-sample that a
-rare alternative with binary covariates invites, after which the statistic
-may reflect the separation rather than IIA; a divergence confined to the
-dropped alternative's own equation does not mark the row);
-with <code>splits &gt; 1</code> the attribute <code>"summary"</code> holds per alternative the
-median statistic over the splits, <code>median_p</code> (the chi-square p-value of
+<code>separated</code> (a fit behind that row has diverging coefficients in an
+equation the statistic uses: the full fit's divergence, which the halves
+share, or the restricted fit's, after which the statistic may reflect the
+separation rather than IIA; or no split without a further separated half
+was found, and the statistic is <code>NA</code>; a divergence confined to the
+dropped alternative's own equation does not mark the row), and <code>draws</code>
+(the number of random splits drawn for that split);
+with <code>splits &gt; 1</code> the attribute <code>"summary"</code> holds per alternative, over
+the splits with a statistic, the
+median statistic, <code>median_p</code> (the chi-square p-value of
 that median, as <code><a href="iia_tests.html">iia_tests()</a></code> reports it; descriptive, since the median of
 split statistics is not chi-square, and with an even number of splits not
 the median of the split p-values), the share of splits rejecting at
@@ -130,22 +133,41 @@ the median of the split p-values), the share of splits rejecting at
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The split is stratified by chosen alternative. Results can depend heavily on
+    <p>The cases are split at random, as in Small and Hsiao (1985), whose result
+needs the two halves to be independent samples; with alternative-specific
+coefficients the split is drawn again until every alternative is chosen in
+both halves. A split stratified by the chosen alternative would fix each
+half's choice shares, so that the halves' estimates of the
+alternative-specific constants move together and the statistic falls short
+of its chi-square reference, by about one degree of freedom for each
+constant.</p>
+<p>A half-sample fit whose coefficients diverge where the full fit's do not
+(quasi-separation: a half that gets none of the cases of a rare alternative
+with some value of a binary covariate) gives a statistic that reflects the
+separation rather than IIA, so the split is drawn again until neither half
+separates beyond the full fit; <code>draws</code> counts the splits drawn. A
+divergence that the full fit has too is common to every fit and is kept.
+Once 100 draws in a row have separated, as when an alternative is chosen by
+a single case with some value of a binary covariate, so that one half
+always lacks it, a split that separates is not drawn again and the
+statistics that use the diverging equations are <code>NA</code>, with a warning.</p>
+<p>Results can depend heavily on
 the random split: one split may give a large statistic that the next does
 not. The test is one split chosen before the data are seen: fix <code>seed</code> in
-advance (<code>small_hsiao(m, seed = )</code>) and report that split. In the package's
-size study one split held its level (rejection 0.040 to 0.047 at 0.05),
-while the median over ten splits rejected in none of 300 samples, so the
-median is not a test at its level. <code>splits &gt; 1</code> repeats the statistic on
+advance (<code>small_hsiao(m, seed = )</code>) and report that split. A seed chosen
+after seeing a result is not a test. In the package's size study on Fok
+and Paap's (2025) first design, one split rejected a correct model 5.1 to
+6.5 percent of the time at the 5 percent level (10,000 samples at each of
+400 to 10,000 cases), and on samples simulated from the multinomial logit
+fitted to <code>pa2006</code>, 4.7 to 6.0 percent. The median over
+several splits is not a test at its level: under IIA the median of ten
+p-values is rarely below 0.05 (in the same studies the median rejected at
+most 0.02 percent of the time). <code>splits &gt; 1</code> repeats the statistic on
 independent splits and reports every one together with the median and the
 share of splits rejecting at the 5 percent level, a description of how much
 the statistic varies (Long and Freese 2014 recommend inspecting this
 variability; <code><a href="iia_tests.html">iia_tests()</a></code> reports the median over ten splits);
-<code><a href="boot_pvalue.html">boot_pvalue()</a></code> can calibrate the median. When the pre-specified split's
-half-sample fits are separated (<code>separated</code>), its statistic reflects the
-separation rather than IIA: report the row as uninformative, or calibrate
-it with <code>boot_pvalue(m, small_hsiao, seed = )</code> and the same seed. A seed
-chosen after seeing a result is not a test. Dropping the base alternative is
+<code><a href="boot_pvalue.html">boot_pvalue()</a></code> can calibrate the median. Dropping the base alternative is
 handled by re-basing, as in <code><a href="hausman_mcfadden.html">hausman_mcfadden()</a></code>. The test is not
 frequency-weight exact: the halves are balanced in cases, not in weight. The
 cases are taken as independent: a fit's <code>cluster</code> does not enter the
@@ -153,7 +175,10 @@ statistic. Not for fixed-effects fits.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Long, J.S. and Freese, J. (2014). <em>Regression Models for Categorical
+    <p>Fok, D. and Paap, R. (2025). New misspecification tests for multinomial
+logit models. <em>Journal of Choice Modelling</em>, 54, 100531.
+<a href="https://doi.org/10.1016/j.jocm.2024.100531" class="external-link">doi:10.1016/j.jocm.2024.100531</a></p>
+<p>Long, J.S. and Freese, J. (2014). <em>Regression Models for Categorical
 Dependent Variables Using Stata</em>, 3rd ed. College Station, TX: Stata Press.</p>
 <p>Small, K.A. and Hsiao, C. (1985). Multinomial logit specification tests.
 <em>International Economic Review</em>, 26, 619-627. <a href="https://doi.org/10.2307/2526707" class="external-link">doi:10.2307/2526707</a></p>
@@ -175,24 +200,24 @@ Dependent Variables Using Stata</em>, 3rd ed. College Station, TX: Stata Press.<
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="rmnl.html">rmnl</a></span><span class="op">(</span><span class="fl">1200</span>, beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">0.8</span><span class="op">)</span>, c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.6</span>, <span class="op">-</span><span class="fl">0.5</span><span class="op">)</span>, d <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.9</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="mnl.html">mnl</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">small_hsiao</span><span class="op">(</span><span class="va">m</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Small-Hsiao test of IIA (stratified half-split, sqrt(1/2) weighting) </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  split alternative statistic df p.value separated</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      1           a     6.703  6   0.349     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      1           b     3.603  6   0.730     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      1           c     1.479  6   0.961     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      1           d     5.479  6   0.484     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Small-Hsiao test of IIA (random half-split, sqrt(1/2) weighting) </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  split alternative statistic df p.value separated draws</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      1           a     2.218  6   0.899     FALSE     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      1           b     3.336  6   0.766     FALSE     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      1           c     3.999  6   0.677     FALSE     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      1           d     4.029  6   0.673     FALSE     1</span>
 <span class="r-in"><span><span class="fu">small_hsiao</span><span class="op">(</span><span class="va">m</span>, drop <span class="op">=</span> <span class="st">"c"</span>, splits <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Small-Hsiao test of IIA (stratified half-split, sqrt(1/2) weighting) </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  split alternative statistic df p.value separated</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      1           c     1.479  6   0.961     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      2           c     6.583  6   0.361     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      3           c     1.779  6   0.939     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      4           c     4.139  6   0.658     FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      5           c     6.484  6   0.371     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Small-Hsiao test of IIA (random half-split, sqrt(1/2) weighting) </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  split alternative statistic df p.value separated draws</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      1           c     3.999  6   0.677     FALSE     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      2           c     5.812  6   0.445     FALSE     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      3           c     3.793  6   0.705     FALSE     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      4           c     3.794  6   0.705     FALSE     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      5           c     2.828  6   0.830     FALSE     1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Across splits:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  alternative median_statistic df median_p share_reject_05 share_separated</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            c            4.139  6    0.658               0               0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            c            3.794  6    0.705               0               0</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

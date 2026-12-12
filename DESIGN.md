@@ -2237,6 +2237,17 @@ and remnl() on the Mundlak-augmented formula.
 
 ## 5. IIA tests: definitions fixed in advance
 
+As of version 0.1.1 the tests of Fok and Paap, the Hausman-McFadden test
+on a separated fit and the split of the Small-Hsiao test differ from the
+definitions in this section. `NEWS.md` lists the changes, and the help
+pages of
+[`fp_tests()`](https://bagozzib.github.io/polychoice/reference/fp_tests.md),
+[`hausman_mcfadden()`](https://bagozzib.github.io/polychoice/reference/hausman_mcfadden.md),
+[`small_hsiao()`](https://bagozzib.github.io/polychoice/reference/small_hsiao.md)
+and
+[`iia_tests()`](https://bagozzib.github.io/polychoice/reference/iia_tests.md)
+give the current definitions.
+
 Hausman-McFadden. Restricted sample: cases with y != d (alternative d
 dropped), restricted MNL with the same base (or, when d is the base,
 base c = the first remaining level; the full model is re-expressed with

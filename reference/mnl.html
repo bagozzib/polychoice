@@ -19,7 +19,7 @@ the tests of IIA (hausman_mcfadden(), small_hsiao(), fp_tests()) take."></head><
 
     <a class="navbar-brand me-2" href="../index.html">polychoice</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -468,9 +468,9 @@ information (Jeffreys' prior),
 multinomial and conditional logit is Firth's (1993) bias-reducing estimator
 (Bull, Mak and Greenwood 2002; Kosmidis and Firth 2011): its estimates are
 finite under separation and have smaller small-sample bias. The penalty is
-invariant to the choice of base alternative. It shrinks the fitted
-probabilities towards equal probabilities, so their averages no longer
-equal the observed shares (Puhr et al. 2017).</p>
+invariant to the choice of base alternative. Under maximum likelihood with
+alternative-specific constants, the fitted probabilities average to the
+observed shares. Under the penalty they do not (Puhr et al. 2017).</p>
 <p>A penalized fit reports <code>loglik</code>, the ordinary log-likelihood at the
 penalized estimates, and <code>loglik_penalized</code>, the maximized objective; the
 information criteria and pseudo-R-squared measures built on <code>loglik</code> are

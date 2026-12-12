@@ -15,7 +15,7 @@ that one of them is chosen, is a binary logit in the utility difference
 
     <a class="navbar-brand me-2" href="../index.html">polychoice</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,9 +64,10 @@ that one of them is chosen, is a binary logit in the utility difference
 <span>  <span class="va">object</span>,</span>
 <span>  pairs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"base"</span><span class="op">)</span>,</span>
 <span>  tests <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cl"</span>, <span class="st">"gmm"</span><span class="op">)</span>,</span>
-<span>  gmm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"two-step"</span>, <span class="st">"iterated"</span>, <span class="st">"projected"</span><span class="op">)</span>,</span>
-<span>  vcov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"joint"</span>, <span class="st">"difference"</span><span class="op">)</span>,</span>
-<span>  maxit <span class="op">=</span> <span class="fl">50L</span></span>
+<span>  gmm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cue"</span>, <span class="st">"two-step"</span>, <span class="st">"iterated"</span>, <span class="st">"projected"</span><span class="op">)</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"difference"</span>, <span class="st">"joint"</span><span class="op">)</span>,</span>
+<span>  maxit <span class="op">=</span> <span class="fl">200L</span>,</span>
+<span>  base <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -94,7 +95,7 @@ freedom than the observed statistic it is compared with.</p></dd>
 
 
 <dt id="arg-pairs">pairs<a class="anchor" aria-label="anchor" href="#arg-pairs"></a></dt>
-<dd><p><code>"all"</code> (default) or <code>"base"</code>.</p></dd>
+<dd><p><code>"all"</code> (default) or <code>"base"</code>; see Details.</p></dd>
 
 
 <dt id="arg-tests">tests<a class="anchor" aria-label="anchor" href="#arg-tests"></a></dt>
@@ -102,24 +103,38 @@ freedom than the observed statistic it is compared with.</p></dd>
 
 
 <dt id="arg-gmm">gmm<a class="anchor" aria-label="anchor" href="#arg-gmm"></a></dt>
-<dd><p><code>"two-step"</code> (default), <code>"iterated"</code>, or <code>"projected"</code>; see Details.</p></dd>
+<dd><p><code>"cue"</code> (default), <code>"two-step"</code>, <code>"iterated"</code>, or <code>"projected"</code>; see Details.</p></dd>
 
 
 <dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
-<dd><p>The covariance in \(Q_1\): <code>"joint"</code> (default) or
-<code>"difference"</code>; see Details.</p></dd>
+<dd><p>The covariance in \(Q_1\): <code>"difference"</code> (default, Fok and Paap's) or
+<code>"joint"</code>; see Details.</p></dd>
 
 
 <dt id="arg-maxit">maxit<a class="anchor" aria-label="anchor" href="#arg-maxit"></a></dt>
 <dd><p>Maximum number of weight-matrix updates for <code>gmm = "iterated"</code>.</p></dd>
+
+
+<dt id="arg-base">base<a class="anchor" aria-label="anchor" href="#arg-base"></a></dt>
+<dd><p>For <code>pairs = "base"</code>, the alternative every pair includes (a
+label, or a position in the order of the alternatives); default the most
+chosen. Ignored, with a warning, for all pairs.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame of class <code>"iia_test"</code> with one row per test:
 <code>test</code>, <code>statistic</code>, <code>df</code>, <code>p.value</code>, <code>psd</code>, and <code>pairs</code>. The attribute
-<code>"details"</code> holds the CL and GMM estimates and the reciprocal condition
-number of the moment covariance; on a separated fit also <code>q1_left_out</code> and
+<code>"details"</code> holds the CL estimate <code>theta_cl</code> and its covariance
+<code>vcov_cl</code> (with eq. 9's sensitivity for <code>vcov = "difference"</code>, the
+analytic one for <code>"joint"</code>), the GMM estimate <code>theta_gmm</code>, whether the
+GMM estimator reached its minimum (<code>gmm_converged</code>), <code>gmm_iterations</code>
+(the Gauss-Newton steps of the CUE run kept, the weight-matrix updates
+of the two-step and iterated estimators, 0 for projected), the base of
+the pairs (<code>base</code>), for CUE the value of the objective where the search
+from each start ended (<code>cue_minima</code>) and whether it reached a minimum
+there (<code>cue_converged</code>), and the rank and reciprocal condition number of the
+moment covariance; on a separated fit also <code>q1_left_out</code> and
 <code>q1_left_out_rank</code>, and <code>theta_cl</code> then equals the fit along the directions
 left out, where <code>vcov_cl</code> has no variance.</p>
     </div>
@@ -127,54 +142,135 @@ left out, where <code>vcov_cl</code> has no variance.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Composite-likelihood Hausman test (Q1).</strong> The pairwise composite
 likelihood estimator \(\hat\theta_{CL}\) maximizes the sum over pairs and
-cases of the binary logit log-likelihoods; its covariance is the Godambe
-sandwich. Under correct specification the MLE and the CL estimator are both
-consistent and only the MLE is efficient, so
+cases of the binary logit log-likelihoods. Under correct specification the
+MLE and the CL estimator are both consistent and only the MLE is
+efficient, so
 \(Q_1 = (\hat\theta_{ML} - \hat\theta_{CL})'(V_{CL} - V_{ML})^{-1}(\hat\theta_{ML} - \hat\theta_{CL})\)
 is chi-square on \(\dim\theta\) degrees of freedom (F&amp;P eq. 18).
-Under the multinomial logit the composite-likelihood estimator is nearly
-efficient (its variance is within a few percent of the MLE's in most
-directions), so \(V_{CL} - V_{ML}\) is a small difference of two
-separately estimated matrices, and the sampling noise of the sandwich makes
-it indefinite in nearly every sample: in the package's simulations
-(<code>verification/</code> in the development repository) it was never positive
-semi-definite, 44 percent of the statistics were negative, and the
-rejection rates were 0.033, 0.042, and 0.049 at the 1, 5, and 10 percent
-levels. The default <code>vcov = "joint"</code> therefore estimates the covariance of
-\(\hat\theta_{ML} - \hat\theta_{CL}\) directly, from the stacked
-influence functions \(V_{ML} s^{ML}_i - H_{CL}^{-1} s^{CL}_i\) of the two
-estimators (summed by cluster when the fit has a <code>cluster</code>), as the joint
-form of <code><a href="hausman_mcfadden.html">hausman_mcfadden()</a></code> does; it is positive semi-definite by
-construction and its rejection rates in the same simulations were 0.015,
-0.062, and 0.112. <code>vcov = "difference"</code> is the formula of F&amp;P eq. 18, for
-comparison with published values; <code>psd</code> reports whether its covariance
+<code>vcov = "difference"</code> (default) is Fok and Paap's statistic: \(V_{ML}\)
+is the inverse information and \(V_{CL} = H^{-1} J H^{-1}\) the Godambe
+sandwich with \(J\) the outer product of the case-level scores and
+\(H\) the sum over pairs and cases of the outer products of the
+pair-level scores (F&amp;P eqs. 8-10), all sums over the cases, the form that
+reproduces their Table 5. The composite-likelihood estimator is
+nearly efficient under the multinomial logit, so \(V_{CL} - V_{ML}\) is a
+small difference of two separately estimated matrices and is often
+indefinite. Negative statistics are common: <code>psd</code> reports whether the
 difference was positive semi-definite, and the p-value refers
-<code>max(statistic, 0)</code> to the chi-square (a negative statistic is no evidence
-against the model).</p>
+<code>max(statistic, 0)</code> to the chi-square, so a negative statistic gets
+p-value 1, as in Fok and Paap (2025, Section 3.3). They find the test
+oversized: at the 5 percent level it rejected a correct model 7 to 14
+percent of the time with all pairs and 8 to 11 percent with base pairs,
+more often in larger samples (their Table 3). <code>vcov = "joint"</code> instead
+estimates the covariance of \(\hat\theta_{ML} - \hat\theta_{CL}\)
+directly, from the stacked influence functions
+\(V_{ML} s^{ML}_i - H_{CL}^{-1} s^{CL}_i\) of the two estimators, with
+\(H_{CL}\) the analytic Hessian of the composite likelihood, as the joint
+form of <code><a href="hausman_mcfadden.html">hausman_mcfadden()</a></code> does. It is positive semi-definite by
+construction, cluster-robust when the fit's covariance is clustered (the
+difference form takes the cases as independent), and conservative in the
+package's simulations.</p>
 <p><strong>GMM overidentification test (Q2).</strong> With moment conditions
 \(E[(1\{y = j\} - \Lambda(V_j - V_m))\, 1\{y \in \{j, m\}\}\, \zeta] = 0\)
 for every pair, instruments \(\zeta = (x, w_j - w_m)\), the parameters are
 overidentified and Hansen's J statistic at the efficient GMM estimate is
 chi-square on (number of moments \(-\) number of parameters) degrees of
-freedom (F&amp;P eq. 19). <code>gmm = "two-step"</code> (default) is Hansen's two-step
-estimator: the weight matrix is the inverse empirical covariance of the
-moments at the MLE (F&amp;P eq. 15), the parameters are re-estimated under it,
-and the statistic is evaluated at that estimate with its own weight matrix.
-<code>gmm = "iterated"</code> repeats the update until the estimate stops moving, as
-Fok and Paap do; with many moments relative to the sample the iteration can
-fail to settle (a warning is issued and the last iterate is used), which is
-why it is not the default. <code>gmm = "projected"</code> evaluates the moments at the
-MLE and projects out the estimated directions (Newey's conditional-moment /
-C form), which has the same asymptotic distribution without a GMM
-optimization. All three have the same degrees of freedom. With case-specific
-covariates only, the overidentifying restrictions carry information only
-through the covariates (Fok and Paap 2025, Section 2.2): with few or weak
+freedom (F&amp;P eq. 19). <code>gmm = "cue"</code> (default) is the continuously updated
+estimator (Hansen, Heaton and Yaron 1996): the weight matrix is the
+inverse empirical covariance of the moments (F&amp;P eq. 15) at the parameters
+themselves, and \(Q_2\) is the minimum of the objective. It reproduces
+the GMM estimates and \(Q_2\) statistics of Fok and Paap's Table 5 to
+every printed digit; their text describes the iterated estimator below,
+which does not. The search starts from the MLE and from the two-step
+estimate and keeps the lower minimum. Where the two reach different
+minima, a warning gives both. Where neither reaches a minimum, \(Q_2\)
+is <code>NA</code>, with a warning: the search can run toward extreme
+estimates, at which the moments of most cases vanish, as with base pairs
+against an alternative that is almost never chosen, or end where the
+moment covariance is nearly singular, as in 2 to 4 percent of samples
+drawn from the multinomial logit fitted to <code>pa2006</code>. Where one
+does not converge and gets lower than the other's minimum, a warning says
+so. The objective can have several minima, some where the moment
+covariance is nearly singular; a search from two starts does not
+guarantee the lowest. A run counts as converged only where the exact
+Hessian, differenced from the exact gradient, is positive definite by
+more than its error from the differencing; that does not exclude minima
+where the moment covariance is nearly singular. <code>gmm = "two-step"</code> is
+Hansen's two-step estimator: the weight matrix is evaluated at the MLE, the
+parameters are re-estimated under it, and the statistic is evaluated at
+that estimate with its own weight matrix. That statistic is the
+continuously updated objective at an estimate that does not minimize it,
+so it is at least that objective's minimum, and it rejects more often: in
+the package's checks (four alternatives, 1,000 cases, 9 degrees of
+freedom, a correct model), 12.2 percent of the time at the 5 percent level
+against 3.6 percent for the continuously updated statistic and 1.4 percent
+for the projected form below. <code>gmm = "iterated"</code> repeats that
+update until the estimate stops moving, at most <code>maxit</code> times, as Fok and
+Paap's text describes. The iteration need not settle: it can cycle among
+a few points even under a correct model (in the package's size study on
+Fok and Paap's first design, in 3,752 of 10,000 samples of 400 cases and
+568 of 10,000 of 10,000 cases), and more
+so with thinly chosen pairs or a misspecified model. A warning is then
+issued and the last iterate is used.
+<code>gmm = "projected"</code> evaluates the moments at the MLE and projects out the
+estimated directions (Newey's conditional-moment / C form), which has the
+same asymptotic distribution without a GMM optimization. The two-step and
+iterated estimators minimize each objective by damped Newton steps, the
+continuously updated one by damped Gauss-Newton steps (then BFGS); each
+reports in
+<code>details$gmm_converged</code> whether it reached the minimum; a warning says when
+it did not. All four have the same degrees of freedom. With case-specific
+covariates only, the overidentifying restrictions come from using more
+than \(J - 1\) pairs and carry information only through the covariates
+(with intercepts alone the model is saturated): with few or weak
 covariates the moment covariance is near singular and the test has little
 power; its reciprocal condition number is reported. Where the moments are
 linearly dependent (one binary covariate, say) the moment covariance is
-singular: the statistic is then computed on its generalized inverse, its
+singular: the statistic is then computed on its column space, its
 degrees of freedom are the rank of the moment covariance minus the number
 of parameters, and a warning says so.</p>
+<p><strong>Pairs.</strong> All pairs (default) avoids a choice among them. Base pairs are
+the \(J - 1\) pairs of every alternative with one base, by default the
+most chosen alternative (the largest weighted count of choices; the first
+in the order of the alternatives on a tie), as in Fok and Paap's
+simulations and application (they derive it as a heuristic, Appendix
+A.1). A pair's cases are those with both alternatives available, so where
+choice sets vary the default is the most chosen of the alternatives
+available in every case, if there is one. <code>base</code> names another, by label
+or by position in the order of the alternatives. The estimates are
+reported in the model's own parametrization, whatever the base of the
+pairs. Fok and Paap assume a fixed choice set; with varying ones each pair
+uses the cases where both its alternatives are available.</p>
+<p><strong>Clustered data.</strong> Fok and Paap take the cases as independent, as Q1's
+difference form does. On a fit whose covariance is clustered
+(<code>se = "cluster"</code>), the package's joint form of Q1 sums the influence
+functions by cluster, and Q2's moment covariance is that of the cluster
+sums of the moments (uncentered, as in F&amp;P eq. 15). Their chi-square
+references hold as the number of clusters \(G\) grows. Q1's joint
+covariance has rank at most \(G - 1\) (the influence functions sum to
+zero), so where \(G\) is not larger than the number of coefficients
+compared, Q1 is <code>NA</code>, with a warning. With \(G\) only a few times that
+number it rejects well above the nominal level: in the package's checks,
+with 7 coefficients compared and the cases independent, 33 percent of the
+time at the 5 percent level with 20 clusters and 11 percent with 60.
+\(Q_2\) cannot exceed
+\(G\), since it is \(1'P1\) with \(1\) a vector of \(G\) ones and
+\(P\) the projection onto the span of the moments' cluster sums (each a
+vector over the clusters). It is <code>NA</code>, with a warning, where the cluster
+sums do not span the moments: where \(G\) is not larger than the number
+of linearly independent moments, or some moments vary in few clusters. A
+note gives the smallest p-value it can reach when that is above 0.001.
+The uncentered covariance reproduces Fok and Paap's statistic when every
+case is its own cluster. Centering it at the mean of the cluster sums
+would turn the statistic at a given estimate into \(Q_2 G / (G - Q_2)\),
+which has no ceiling; the continuously updated estimate is the same
+either way. With few clusters the chi-square reference of the uncentered
+\(Q_2\) is conservative, and that of the centered value rejects too
+often. In a linear Gaussian benchmark, where \(Q_2 / G\) has the
+Beta(df/2, (G - df)/2) distribution, the chi-square test at the 5 percent
+level with 9 degrees of freedom rejects 0.2 percent of the time with 20
+clusters and 3.5 percent with 60, and the centered value 47 and 14
+percent.</p>
 <p><strong>Units of the covariates.</strong> Where they are computed, neither statistic depends on the units of the
 covariates, on their centering, or on a factor's reference level. The
 instruments of \(Q_2\) are put on a canonical scale before the moments
@@ -203,6 +299,9 @@ likelihood methods. <em>Statistica Sinica</em>, 21, 5-42.</p>
 <p>Hansen, L.P. (1982). Large sample properties of generalized method of
 moments estimators. <em>Econometrica</em>, 50, 1029-1054.
 <a href="https://doi.org/10.2307/1912775" class="external-link">doi:10.2307/1912775</a></p>
+<p>Hansen, L.P., Heaton, J. and Yaron, A. (1996). Finite-sample properties of
+some alternative GMM estimators. <em>Journal of Business and Economic
+Statistics</em>, 14, 262-280. <a href="https://doi.org/10.1080/07350015.1996.10524656" class="external-link">doi:10.1080/07350015.1996.10524656</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -222,23 +321,18 @@ moments estimators. <em>Econometrica</em>, 50, 1029-1054.
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="mnl.html">mnl</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">fp_tests</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fok-Paap (2025) misspecification tests, all pairs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                            test statistic df p.value  psd pairs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 Fok-Paap CL Hausman (Q1, joint)     8.593  9   0.476 TRUE   all</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Fok-Paap GMM overidentification (Q2, two-step)    18.101  9   0.034   NA   all</span>
-<span class="r-in"><span><span class="fu">fp_tests</span><span class="op">(</span><span class="va">m</span>, gmm <span class="op">=</span> <span class="st">"projected"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                       test statistic df p.value   psd pairs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Fok-Paap CL Hausman (Q1, difference)     5.970  9  0.7429 FALSE   all</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Fok-Paap GMM overidentification (Q2, cue)    15.441  9  0.0795    NA   all</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psd = FALSE: the covariance difference was not positive semi-definite for that row. A negative statistic gets p-value 1 (the convention of Hausman and McFadden and of Fok and Paap); a positive one from a variance-difference form is unreliable (see the test's help).</span>
+<span class="r-in"><span><span class="fu">fp_tests</span><span class="op">(</span><span class="va">m</span>, tests <span class="op">=</span> <span class="st">"cl"</span>, vcov <span class="op">=</span> <span class="st">"joint"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fok-Paap (2025) misspecification tests, all pairs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                             test statistic df p.value  psd</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  Fok-Paap CL Hausman (Q1, joint)     8.593  9  0.4757 TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Fok-Paap GMM overidentification (Q2, projected)    15.346  9  0.0819   NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  pairs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    all</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    all</span>
-<span class="r-in"><span><span class="fu">fp_tests</span><span class="op">(</span><span class="va">m</span>, gmm <span class="op">=</span> <span class="st">"iterated"</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The iterated GMM estimator did not settle within 50 weight-matrix updates; the last iterate is used. Consider gmm = "two-step" or "projected".</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                             test statistic df p.value  psd pairs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Fok-Paap CL Hausman (Q1, joint)     8.593  9   0.476 TRUE   all</span>
+<span class="r-in"><span><span class="fu">fp_tests</span><span class="op">(</span><span class="va">m</span>, tests <span class="op">=</span> <span class="st">"gmm"</span>, gmm <span class="op">=</span> <span class="st">"two-step"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fok-Paap (2025) misspecification tests, all pairs </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                            test statistic df p.value  psd pairs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 Fok-Paap CL Hausman (Q1, joint)     8.593  9  0.4757 TRUE   all</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Fok-Paap GMM overidentification (Q2, iterated)    19.204  9  0.0235   NA   all</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                            test statistic df p.value psd pairs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Fok-Paap GMM overidentification (Q2, two-step)      18.1  9   0.034  NA   all</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

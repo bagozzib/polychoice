@@ -11,14 +11,14 @@ Source:
 [`inst/CITATION`](https://github.com/bagozzib/polychoice/blob/main/inst/CITATION)
 
 Bagozzi B (2026). *polychoice: Multinomial Choice, Inflated Multinomial
-Logit, and Tests of IIA*. R package version 0.1.0,
+Logit, and Tests of IIA*. R package version 0.1.1,
 <https://github.com/bagozzib/polychoice>.
 
     @Manual{,
       title = {polychoice: Multinomial Choice, Inflated Multinomial Logit, and Tests of IIA},
       author = {Benjamin E. Bagozzi},
       year = {2026},
-      note = {R package version 0.1.0},
+      note = {R package version 0.1.1},
       url = {https://github.com/bagozzib/polychoice},
     }
 

@@ -156,7 +156,7 @@ first_difference(m, "x1", 0, 1)
 first_difference(m, "x1", 0, 1, average = TRUE, ci = "sim", R = 500)
 #> First differences: x1 from 0 to 1, averaged over the estimation cases (simulation (R=500) intervals at 95%)
 #>  alternative  from    to   diff  lower  upper
-#>            a 0.254 0.299  0.045  0.012  0.081
-#>            b 0.474 0.238 -0.236 -0.264 -0.208
-#>            c 0.271 0.463  0.191  0.153  0.232
+#>            a 0.254 0.299  0.045  0.013  0.079
+#>            b 0.474 0.238 -0.236 -0.263 -0.206
+#>            c 0.271 0.463  0.191  0.157  0.228
 ```
