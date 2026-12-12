@@ -140,7 +140,7 @@ m3 <- mnl(outcome ~ economic * indoctrination + age_joined + birth_year + school
 #> The maximum-likelihood estimates of demobilized:economic, demobilized:economic:indoctrination, switched:economic, switched:economic:indoctrination diverge (separation); their penalized estimates are determined largely by the penalty. Profile penalized-likelihood intervals (confint()) and penalized likelihood-ratio tests are the recommended inference.
 coef(m3)[c("demobilized:economic", "demobilized:economic:indoctrination")]   # 0.903, -0.632
 #>                demobilized:economic demobilized:economic:indoctrination 
-#>                           0.9031838                          -0.6321161 
+#>                           0.9031805                          -0.6321131 
 m3$separation
 #> [1] "demobilized:economic"                "demobilized:economic:indoctrination"
 #> [3] "switched:economic"                   "switched:economic:indoctrination"   
