@@ -9,17 +9,18 @@ iia_tests(
   drop = NULL,
   splits = 10L,
   seed = NULL,
-  pairs = c("all", "base")
+  pairs = c("all", "base"),
+  base = NULL
 )
 }
 \arguments{
 \item{object}{A fitted \code{\link[=mnl]{mnl()}} model with at least three alternatives.
-A fit with diverging coefficients (separation) draws a warning: the
-contrasts then compare estimates that do not exist and can reject
-spuriously.
-The Fok-Paap \eqn{Q_1} row leaves the diverging directions out of its
-comparison, with its degrees of freedom reduced, and the printed table
-says so (see \code{\link[=fp_tests]{fp_tests()}}).}
+A fit with diverging coefficients (separation) draws a warning. The
+Hausman-McFadden and Fok-Paap \eqn{Q_1} rows leave the diverging
+directions out of their comparisons, with their degrees of freedom
+reduced, and the printed table says so (see \code{\link[=hausman_mcfadden]{hausman_mcfadden()}} and
+\code{\link[=fp_tests]{fp_tests()}}); \eqn{Q_2} is not computed, and the Small-Hsiao rows
+compare estimates that do not exist and can reject spuriously.}
 
 \item{drop}{Alternatives for the Hausman-McFadden and Small-Hsiao tests;
 default all.}
@@ -31,6 +32,9 @@ that median, a descriptive figure).}
 \item{seed}{Optional seed for the Small-Hsiao splits.}
 
 \item{pairs}{Pairs for the Fok-Paap tests (\code{"all"} or \code{"base"}).}
+
+\item{base}{For \code{pairs = "base"}, the base of the pairs (see \code{\link[=fp_tests]{fp_tests()}});
+default the most chosen alternative.}
 }
 \value{
 A data frame of class \code{"iia_battery"} with \code{test}, \code{alternative}
@@ -38,12 +42,21 @@ A data frame of class \code{"iia_battery"} with \code{test}, \code{alternative}
 \code{psd} (whether the Hausman-McFadden covariance difference is positive
 semidefinite; \code{NA} where it does not apply), and \code{share_separated} (for
 the Small-Hsiao rows, the share of half-sample splits with a separated
-fit; \code{NA} otherwise).
+fit; \code{NA} otherwise). Its \code{"note"} attribute, printed with it, gives the
+psd caveat, which rows a clustered fit makes cluster-robust, and the bound
+on Q2. The Fok-Paap rows are Q1 in both its forms, Fok and Paap's
+covariance difference (the default of \code{\link[=fp_tests]{fp_tests()}}) and the joint form,
+positive semi-definite by construction, and Q2 by the continuously
+updated estimator; run \code{\link[=fp_tests]{fp_tests()}} for the other GMM estimators.
+Vijverberg's fitted form of the Hausman-McFadden test is not in the
+battery: with case-specific covariates only it can be far from its
+chi-square reference (see \code{\link[=hausman_mcfadden]{hausman_mcfadden()}}).
 }
 \description{
-Runs \code{\link[=hausman_mcfadden]{hausman_mcfadden()}} (both covariance forms), \code{\link[=small_hsiao]{small_hsiao()}}, and
-\code{\link[=fp_tests]{fp_tests()}} on one fitted \code{\link[=mnl]{mnl()}} model and collects the results in one
-table. See the individual tests for definitions and caveats; in particular,
+Runs \code{\link[=hausman_mcfadden]{hausman_mcfadden()}} (its difference and joint forms), \code{\link[=small_hsiao]{small_hsiao()}}, and
+\code{\link[=fp_tests]{fp_tests()}} (Q1 in both its forms) on one fitted \code{\link[=mnl]{mnl()}} model and
+collects the results in one table. See the individual tests for
+definitions and caveats; in particular,
 with case-specific covariates only, every test draws its power from the
 covariates' nonlinear information, and the tests are not powerful against
 every departure from IIA.

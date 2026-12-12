@@ -47,7 +47,13 @@ statistic is reported with a p-value of 1 and a flag. The *joint* form
 estimates the covariance of \(\hat\beta_r - \hat\beta_f\) from the stacked
 scores of the two fits (a seemingly-unrelated-estimation sandwich), which is
 always positive semidefinite. Dropping the base alternative re-bases the model
-exactly, so every alternative can be dropped.
+exactly, so every alternative can be dropped. A third form, Vijverberg's
+(2011) `vcov = "fitted"`, evaluates both covariances at the full-model
+estimate. It is not in the battery: with case-specific covariates only, as
+here, it can be far from its chi-square reference. Dropping abstention it
+gives 367.5 on 16 degrees of freedom, and in samples simulated from the
+fitted model, where IIA holds, it rejected 64 percent of the time at the 5
+percent level (`?hausman_mcfadden`).
 
 ```{r hm}
 hausman_mcfadden(m)
@@ -56,8 +62,8 @@ hausman_mcfadden(m, vcov = "joint")
 
 ### Small and Hsiao (1985)
 
-The sample is split in half. The full model is fit on both halves and the
-two estimates are combined with the weights \(\sqrt{1/2}\) and
+The sample is split in half at random. The full model is fit on both halves
+and the two estimates are combined with the weights \(\sqrt{1/2}\) and
 \(1 - \sqrt{1/2}\); the model without the dropped alternative is fit on the
 second half; the statistic is minus twice the difference between the
 second-half restricted log-likelihood evaluated at the combined estimates and
@@ -68,41 +74,37 @@ several random splits and `seed` makes the result reproducible.
 small_hsiao(m, splits = 10, seed = 1)
 ```
 
-The split matters, and on these data for a reason that has nothing to do
-with IIA. Only two of the 125 nonresponders did not vote in 2004. In four of
-the ten splits (1, 4, 5, and 10) both fall in the second half, so in the
-first half the nonresponse equation separates on `voted2004` (its coefficient
-diverges); the combined estimate then gives those two respondents a
-near-zero probability in the second half, and the statistics of the three
-drops that keep nonresponse exceed 50 on 16 degrees of freedom, while the
-nonresponse drop, which removes that equation, stays below 26. The
-`separated` column marks every row whose statistic uses a diverging
-half-sample fit: the three drops that keep nonresponse in those four splits
-and in split 6 (where both fall in the first half; there the separated half
-carries the smaller weight and the evaluation half has neither case, so those
-statistics are small), but not the nonresponse drops, which remove the
-separated equation. In the five splits without separation only two of the
-20 statistics reject at the 5 percent level, both in split 2. A single split
-can therefore suggest a decisive rejection or none, and which one is luck: on
-these data a split drawn with `small_hsiao(m, seed = s)` is separated for 12
-of the seeds 1 to 20. The test is the split fixed before the data are seen
-(`small_hsiao(m, seed = )`): report it, and when it is separated, as split 1
-is here, report it as uninformative or calibrate it by the parametric
-bootstrap with the same seed. A seed chosen after seeing a result is not a
-test. The splits and their summary (the median, the share of splits
-rejecting, and the share separated) describe how much the statistic varies;
-when many splits separate, the test has little to say about IIA on data like
-these. The summary's `median_p` is the chi-square p-value of the median
-statistic, a descriptive figure: the median of several split statistics is not
-itself chi-square distributed (in the package's size study a single split
-had nominal size, while the battery's median rule never rejected under the
-null: it is conservative by construction). When the
-decision matters, calibrate the median by the parametric bootstrap: give
-`boot_pvalue()` a function that returns the median statistic as a one-row
-data frame, with a fixed seed so that every replicate draws its splits from
-the same random stream (they are stratified on each replicate's simulated
-outcome; slow: ten splits refit the model thirty times per replicate, so this
-is not run here).
+On these data a split can fail for a reason that has nothing to do with
+IIA. Only two of the 125 nonresponders did not vote in 2004, and a random
+split puts both in the same half about half the time. The half without them
+separates: its nonresponse equation diverges on `voted2004`, and the
+statistic then reflects the separation rather than IIA. `small_hsiao()`
+therefore draws a split again while a half-sample fit has a diverging
+coefficient that the full fit does not have, and the `draws` column counts
+the splits drawn: here splits 2, 3, 4 and 7 were drawn again, split 3 six
+times, and no row is marked `separated`. Three of the 40 statistics reject
+at the 5 percent level, one each in splits 3, 4 and 6, against the two that
+chance would give under IIA. In samples simulated from the fitted model,
+where IIA holds, one split rejected 4.7 to 6.0 percent of the time at the 5
+percent level. In 27 percent of those samples an alternative was chosen by a
+single case with some value of a binary covariate; every split then
+separates, and the statistics that use that alternative's equation are
+`NA`, with a warning (`?small_hsiao`). The test is the split fixed before
+the data are seen (`small_hsiao(m, seed = )`): report it. Here the first
+split gives p-values of 0.11, 0.31, 0.47 and 0.46. A seed chosen after
+seeing a result is not a test. The splits and their summary (the median, the
+share of splits rejecting, and the share separated) describe how much the
+statistic varies. The summary's `median_p` is the chi-square p-value of the
+median statistic, a descriptive figure: the median of several split
+statistics is not itself chi-square distributed, and under IIA it almost
+never rejects (in the simulated samples above and in the size study below,
+the median of ten rejected in at most 0.02 percent of samples), so it is
+conservative by construction. When the decision matters, calibrate the
+median by the parametric bootstrap: give `boot_pvalue()` a function that
+returns the median statistic as a one-row data frame, with a fixed seed so
+that every replicate draws its splits from the same random stream (slow:
+ten splits refit the model thirty times per replicate, so this is not run
+here).
 
 ```{r sh-boot, eval = FALSE}
 sh_median <- function(object, drop) {
@@ -118,23 +120,33 @@ Fok and Paap (2025) take the pairwise conditional likelihoods of the
 multinomial logit and build two tests: \(Q_1\), a Hausman contrast between the
 maximum-likelihood and the composite-likelihood estimates (the latter with a
 Godambe sandwich covariance), and \(Q_2\), a GMM overidentification test on the
-stacked pairwise scores. \(Q_2\) is computed in the two-step form by default
-(`gmm = "iterated"` and the projected C-statistic form are available); with
-the pairs that involve the base alternative only and case-specific covariates
-alone there is no overidentification and only \(Q_1\) is reported. Under
-the multinomial logit the composite-likelihood estimator is nearly as
-efficient as the maximum-likelihood one, so the difference of their two
-separately estimated covariance matrices, which Fok and Paap's \(Q_1\) uses,
-is a small difference of noisy matrices and is indefinite in nearly every
-sample (the package's simulations found 44 percent of these statistics
-negative). `fp_tests()` therefore estimates the covariance of the contrast
-directly from the two estimators' stacked influence functions by default,
-as the joint Hausman-McFadden form does; `vcov = "difference"` gives Fok and
-Paap's formula.
+stacked pairwise scores. By default `fp_tests()` computes both so that Fok
+and Paap's published statistics are reproduced: \(Q_1\) with the difference
+of the two estimators' separately estimated covariance matrices (their eq.
+18), and \(Q_2\) by the continuously updated GMM estimator, which gives the
+values of their Table 5 (their text describes an iterated estimator,
+available as `gmm = "iterated"`). With the pairs that involve the base
+alternative only and case-specific covariates alone there is no
+overidentification, and only \(Q_1\) is reported. Fok and Paap find that the
+composite-likelihood estimator loses little efficiency against the
+maximum-likelihood one, so the covariance difference in \(Q_1\) is a small
+difference of noisy matrices and is indefinite in most samples: in the
+package's simulations of their first design, a quarter to nearly half of
+these statistics were negative. They report that \(Q_1\) over-rejects (their
+Table 3) and recommend the GMM test for applied work. `vcov = "joint"`
+estimates the covariance of the contrast directly, from the two estimators'
+stacked influence functions, as the joint Hausman-McFadden form does, and it
+is positive semidefinite by construction.
 
 ```{r fp}
 fp_tests(m)
+fp_tests(m, vcov = "joint", tests = "cl")
 ```
+
+Here Fok and Paap's covariance difference is not positive semidefinite
+(`psd = FALSE`), and \(Q_1\) in their form, 0.64 on 24 degrees of freedom,
+does not reject. \(Q_2\), the test they recommend, rejects narrowly (p =
+0.046), and \(Q_1\) in the package's joint form rejects (p = 0.011).
 
 ### The battery
 
@@ -147,9 +159,12 @@ iia_tests(m, seed = 1)
 ```
 
 How to read this table for these data: the joint Hausman-McFadden rows do
-not reject at the 5 percent level (the abstention row only narrowly), and
-both Fok-Paap tests do. The Small-Hsiao medians are descriptive (the note
-under the table), and in three of their rows half the splits are separated. The
+not reject at the 5 percent level (the abstention row only narrowly). Of the
+Fok-Paap rows, \(Q_2\) rejects narrowly and \(Q_1\) in the package's joint
+form rejects; \(Q_1\) in Fok and Paap's form does not reject, and its
+covariance difference is not positive semidefinite. The Small-Hsiao medians
+are descriptive (the note under the table), and their p-values are 0.11 to
+0.38. The
 difference-form Hausman-McFadden rows rest on covariance differences that are
 not positive semidefinite (`psd = FALSE`); one rule covers every such row: a
 negative statistic is no evidence against IIA (its p-value is 1), and a
@@ -157,8 +172,7 @@ positive one is unreliable, because the difference form over-rejects (next
 section), so those rows are descriptive. The tests look at different
 departures, so disagreement is informative rather than contradictory: the
 Fok-Paap tests use all pairwise comparisons at once, while the drop tests
-look at one alternative at a time (and the Small-Hsiao medians here rest
-partly on separated splits). A reasonable report states the
+look at one alternative at a time. A reasonable report states the
 battery, notes which rows had an indefinite covariance difference, and, when
 the decision matters, calibrates the decisive statistic by the parametric
 bootstrap (next section) or fits the alternative model directly (nested logit,
@@ -167,30 +181,45 @@ ratio.
 
 ### What the size study found
 
-The package's verification ledger records a 300-replication study of the
-battery on data generated from the multinomial logit (three alternatives,
-four covariates, ten parameters, 1000 cases; Monte Carlo standard error about
-0.013), with these rejection rates at the nominal 5 percent level: the
-Hausman-McFadden difference form was not positive semidefinite in 79 percent
-of replications and rejected 8 percent of the time for a non-base drop and 16
-percent for the base drop; its joint form 2 and 5 percent; Small-Hsiao (one
-split) 4 and 5 percent, while the battery's median over ten splits never
-rejected; \(Q_1\) in its joint form 6 percent; \(Q_2\) 6 percent. Fok and
-Paap's variance-difference form of \(Q_1\) rejected 4 percent of the time, but
-a separate 1,000-replication check of the same design showed that apparent
-calibration to be accidental: its covariance difference was never positive semidefinite, 44
-percent of its statistics were negative, and it rejected 3.3, 4.2, and 4.9
-percent of the time at the 1, 5, and 10 percent levels, while the joint form
-that `fp_tests()` uses by default rejected 1.5, 6.2, and 11.2 percent. An
-indefinite covariance difference can give a statistic of either sign: every
-form refers \(\max(\text{statistic}, 0)\) to the chi-square, so a negative
-statistic has a p-value of 1. The practical recommendations that follow are:
+The package's verification scripts measure the battery's size on data
+generated from the multinomial logit, where IIA holds. On Fok and Paap's
+(2025) first design, 10,000 samples at each sample size gave these
+rejection rates at the nominal 5 percent level, in percent (Monte Carlo
+standard error 0.2; dropping a non-base alternative; all pairs for the
+Fok-Paap tests), with Fok and Paap's figures from their Table 3 in
+brackets:
 
-* read the difference form of Hausman-McFadden as descriptive and rely on its
-  joint form, a single Small-Hsiao split with its seed fixed in advance
-  (`small_hsiao(m, seed = )`; the median over several splits, which
-  `iia_tests()` reports, is descriptive: in the size study it rejected in none
-  of 300 samples), \(Q_1\) in its joint form, and \(Q_2\);
+| Test                              | 400 cases | 1,000     | 4,000      | 10,000     |
+|-----------------------------------|-----------|-----------|------------|------------|
+| Hausman-McFadden, difference      | 8.6 (10)  | 9.6 (10)  | 10.4 (10)  | 8.5 (8)    |
+| Hausman-McFadden, joint           | 2.4       | 2.9       | 4.5        | 4.0        |
+| Small-Hsiao, one split            | 6.5 (7)   | 5.6 (5)   | 5.3 (5)    | 5.1 (5)    |
+| Small-Hsiao, median of ten splits | 0.0       | 0.0       | 0.0        | 0.0        |
+| \(Q_1\), Fok and Paap's form      | 5.5 (7)   | 8.3 (10)  | 13.9 (14)  | 13.8 (14)  |
+| \(Q_1\), joint form               | 3.8       | 3.6       | 4.3        | 4.3        |
+| \(Q_2\), continuously updated     | 3.9 (4)   | 4.4 (4)   | 4.8 (5)    | 5.0 (5)    |
+| \(Q_2\), two-step                 | 7.2       | 6.6       | 5.6        | 5.7        |
+
+The difference forms rest on covariance differences that are often not
+positive semidefinite: Hausman-McFadden's in 59 percent of the samples of
+400 cases and 26 percent of those of 10,000; Fok and Paap's \(Q_1\)'s in
+nearly all samples of 400 and 1,000 cases and half of those of 10,000, with
+17 to 46 percent of its statistics negative. How far their rates stray from
+the nominal level depends on the design: on the package's own design (three
+alternatives, ten parameters, 1,000 cases; 1,000 samples), \(Q_1\) in Fok
+and Paap's form rejected 3.6 percent of the time, its covariance difference
+never positive semidefinite and 42 percent of its statistics negative, while
+the joint form rejected 6.2 percent. An indefinite covariance difference can
+give a statistic of either sign: every form refers
+\(\max(\text{statistic}, 0)\) to the chi-square, so a negative statistic has
+a p-value of 1. The practical recommendations that follow are:
+
+* read the difference forms of Hausman-McFadden and of \(Q_1\) as
+  descriptive and rely on the joint Hausman-McFadden form, a single
+  Small-Hsiao split with its seed fixed in advance (`small_hsiao(m, seed = )`;
+  the median over several splits, which `iia_tests()` reports, is
+  descriptive: in the size study it almost never rejected), \(Q_2\) in its
+  default continuously updated form, and \(Q_1\) in its joint form;
 * calibrate any of them with the parametric bootstrap when the decision matters
   (below);
 * remember that these are tests of IIA against unspecified alternatives; the
@@ -213,27 +242,29 @@ ill-conditioned information matrix) are kept and counted (`n_flagged`, with the
 warnings tabulated in the attribute `flag_reasons`); the method line reports
 each count that is not zero. It is the remedy for a test whose
 finite-sample distribution is in doubt. Here it calibrates the two Fok-Paap
-tests, the rows of the battery that reject:
+rows of the battery that reject, \(Q_1\) in its joint form and \(Q_2\):
 
 ```{r boot}
 set.seed(2)
-bf <- boot_pvalue(m, fp_tests, B = 399)
+bf <- boot_pvalue(m, fp_tests, B = 399, vcov = "joint")
 bf
 attr(bf, "flag_reasons")
 attr(bf, "p.boot_unflagged")
 ```
 
-Calibrated, both Fok-Paap tests still reject. Two of the 399 replicate
-statistics reach the observed \(Q_1\), so its `p.boot` is 0.0075. The 47
+Calibrated, both still reject. Two of the 399 replicate statistics reach the
+observed \(Q_1\), so its `p.boot` is 0.0075. The 47
 flagged replicates are simulated samples in which the nonresponse equation
 separates on `voted2004`, the same mechanism as in the Small-Hsiao splits
 above: its intercept falls and its `voted2004` coefficient rises without
 bound, their sum staying finite. Along that one direction neither estimator
 has an estimate, so \(Q_1\) leaves it out and compares the two estimators
 on the other 23, and \(Q_2\) is not computed in those samples (`?fp_tests`).
-Five of the other 352 replicate statistics reach the observed \(Q_2\), and
-its `p.boot` is 0.017. The observed data do not separate, and over the
-unflagged replicates the two p-values are 0.0085 and 0.017.
+In 13 more the continuously updated search did not converge from either
+start, so \(Q_2\) is not computed there either. Six of the remaining 339
+replicate statistics reach the observed \(Q_2\), and its `p.boot` is 0.021.
+The observed data do not separate, and over the unflagged replicates the two
+p-values are 0.0085 and 0.021.
 
 ## The score test against a nested logit
 

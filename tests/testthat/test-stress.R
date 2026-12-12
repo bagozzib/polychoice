@@ -154,6 +154,74 @@ test_that("a separated reference cell is one direction: Q1 keeps the estimable s
   expect_output(print(b), "Q1 leaves 1 diverging direction out of its comparison")
 })
 
+test_that("the Hausman-McFadden test leaves the diverging directions out, wherever the fit stopped", {
+  ## the design above: c:gv and c:gw run off. Dropping a or b, they are in
+  ## both fits and left out; dropping c, they are not restricted parameters
+  set.seed(3)
+  d <- rmnl(600, beta = cbind(b = c(0.5, -1, 0.8), c = c(-0.3, 0.6, -0.5)))
+  d$g <- factor(sample(c("u", "v", "w"), 600, replace = TRUE))
+  d$y[d$g != "u" & d$y == "c"] <- "a"
+  m <- suppressWarnings(mnl(y ~ x1 + x2 + g, data = d))
+  expect_warning(h <- hausman_mcfadden(m, vcov = "joint"), "The test leaves the diverging directions out of its comparisons")
+  expect_identical(as.integer(h$df), c(3L, 3L, 5L))
+  expect_true(all(h$psd))
+  lo <- attr(h, "hm_left_out")
+  expect_setequal(names(lo), c("a", "b")); expect_identical(lo$a$rank, 2L); expect_setequal(lo$b$terms, c("c:gv", "c:gw"))
+  expect_output(print(h), "dropping a: 2 diverging directions left out of the comparison")
+  ## the statistics do not depend on how far out the optimizer stopped (a
+  ## comparison through the diverging directions, in the fitted form dropping
+  ## a, moved by 13 with the shifts below)
+  i <- match(c("c:gv", "c:gw"), names(m$theta))
+  for (v in c("difference", "joint", "fitted")) {
+    h1 <- suppressWarnings(hausman_mcfadden(m, vcov = v))
+    expect_identical(as.integer(h1$df[1:2]), c(3L, 3L))
+    for (s in c(4, 10)) {
+      m2 <- m; m2$theta[i] <- m2$theta[i] + s * sign(m2$theta[i])
+      h2 <- suppressWarnings(hausman_mcfadden(m2, vcov = v))
+      expect_equal(h2$statistic, h1$statistic, tolerance = 1e-3); expect_identical(h2$df, h1$df)
+    }
+  }
+  ## a separated reference cell is one direction, and the joint covariance
+  ## stays positive semi-definite
+  set.seed(5)
+  d5 <- rmnl(900, beta = cbind(b = c(0.5, -1, 0.8), c = c(-0.3, 0.6, -0.5)))
+  d5$g <- factor(sample(c("u", "v", "w"), 900, replace = TRUE))
+  d5$y[d5$g == "u" & d5$y == "c"] <- "a"
+  m5 <- suppressWarnings(mnl(y ~ x1 + x2 + g, data = d5))
+  h5 <- suppressWarnings(hausman_mcfadden(m5, vcov = "joint"))
+  expect_identical(as.integer(h5$df), c(4L, 4L, 5L)); expect_true(all(h5$psd))
+  expect_setequal(attr(h5, "hm_left_out")$a$terms, c("c:(Intercept)", "c:gv", "c:gw"))
+  i5 <- match(c("c:(Intercept)", "c:gv", "c:gw"), names(m5$theta))
+  m6 <- m5; m6$theta[i5] <- m6$theta[i5] + c(-8, 8, 8)
+  expect_equal(suppressWarnings(hausman_mcfadden(m6, vcov = "joint"))$statistic, h5$statistic, tolerance = 1e-3)
+  ## the battery says what its Hausman-McFadden rows did
+  b <- suppressWarnings(iia_tests(m, splits = 1, seed = 1))
+  expect_identical(attr(b, "hm_left_out")$a$rank, 2L)
+  expect_output(print(b), "Hausman-McFadden, dropping b: 2 diverging directions left out")
+  ## a regular fit is compared on every coefficient
+  m0 <- mnl(y ~ x1 + x2, data = d); h0 <- hausman_mcfadden(m0, vcov = "joint")
+  expect_null(attr(h0, "hm_left_out")); expect_identical(as.integer(h0$df), rep(3L, 3L))
+})
+
+test_that("a restricted fit that diverges where the full fit does not: the Hausman-McFadden test leaves its directions out and says so", {
+  ## among the cases with z = 1 that did not choose a, b and c are split by
+  ## the sign of x1; those that chose a lie on both sides, so the full fit
+  ## overlaps and only the fit without a diverges (c:z, c:x1:z)
+  set.seed(11)
+  n <- 600; d <- data.frame(x1 = rnorm(n), z = rbinom(n, 1, 0.4))
+  d$y <- factor(ifelse(runif(n) < 0.35, "a", ifelse(d$z == 1, ifelse(d$x1 > 0, "c", "b"), ifelse(runif(n) < 0.5, "c", "b"))))
+  m <- mnl(y ~ x1 * z, data = d)
+  expect_false(separation(m)$separated)
+  for (v in c("difference", "joint", "fitted")) {
+    w <- character(0)
+    h <- withCallingHandlers(hausman_mcfadden(m, vcov = v), warning = function(x) { w <<- c(w, conditionMessage(x)); invokeRestart("muffleWarning") })
+    expect_true(any(grepl("dropping a (c:z, c:x1:z): the restricted fit has diverging coefficients", w, fixed = TRUE)))
+    expect_identical(attr(h, "hm_left_out")$a$rank, 2L); expect_null(attr(h, "hm_left_out")$b)
+    ## a comparison through them gave 17.5 (joint) and 2.5 million (fitted) dropping a
+    expect_lt(h$statistic[1], 5)
+  }
+})
+
 test_that("a Wald statistic on a badly scaled covariance is computed, not refused by solve() (F10)", {
   ## variances 1e-10 and 1e10 with correlation 0.5: well posed (normalized
   ## condition number 1/3), but solve() refuses V itself

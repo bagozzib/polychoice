@@ -254,9 +254,9 @@
 #' multinomial and conditional logit is Firth's (1993) bias-reducing estimator
 #' (Bull, Mak and Greenwood 2002; Kosmidis and Firth 2011): its estimates are
 #' finite under separation and have smaller small-sample bias. The penalty is
-#' invariant to the choice of base alternative. It shrinks the fitted
-#' probabilities towards equal probabilities, so their averages no longer
-#' equal the observed shares (Puhr et al. 2017).
+#' invariant to the choice of base alternative. Under maximum likelihood with
+#' alternative-specific constants, the fitted probabilities average to the
+#' observed shares. Under the penalty they do not (Puhr et al. 2017).
 #'
 #' A penalized fit reports `loglik`, the ordinary log-likelihood at the
 #' penalized estimates, and `loglik_penalized`, the maximized objective; the

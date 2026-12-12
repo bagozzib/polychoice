@@ -1,0 +1,321 @@
+2026-12-03 19:53:17 fp_design_size.R: study, R = 10000, N = 400/1000/4000/10000, 6 workers, polychoice 0.1.1 from C:/Users/bagoz/AppData/Local/pc_chain12/tmp/tmp.bZixeSS0Ns/lib/polychoice, build 8e7167c938c7 
+2026-12-03 19:53:18 N = 400: 10000 replications to run (0 already in fp_design_size_N400.csv) 
+2026-12-03 19:54:12   N = 400: 240 of 10000 done, 54 s this session, about 37 min to go 
+2026-12-03 19:55:02   N = 400: 480 of 10000 done, 104 s this session, about 34 min to go 
+2026-12-03 19:55:59   N = 400: 720 of 10000 done, 161 s this session, about 35 min to go 
+2026-12-03 19:56:53   N = 400: 960 of 10000 done, 215 s this session, about 34 min to go 
+2026-12-03 19:57:48   N = 400: 1200 of 10000 done, 270 s this session, about 33 min to go 
+2026-12-03 19:58:44   N = 400: 1440 of 10000 done, 326 s this session, about 32 min to go 
+2026-12-03 19:59:44   N = 400: 1680 of 10000 done, 386 s this session, about 32 min to go 
+2026-12-03 20:00:37   N = 400: 1920 of 10000 done, 439 s this session, about 31 min to go 
+2026-12-03 20:01:33   N = 400: 2160 of 10000 done, 496 s this session, about 30 min to go 
+2026-12-03 20:02:42   N = 400: 2400 of 10000 done, 564 s this session, about 30 min to go 
+2026-12-03 20:03:34   N = 400: 2640 of 10000 done, 616 s this session, about 29 min to go 
+2026-12-03 20:04:30   N = 400: 2880 of 10000 done, 673 s this session, about 28 min to go 
+2026-12-03 20:05:25   N = 400: 3120 of 10000 done, 727 s this session, about 27 min to go 
+2026-12-03 20:06:25   N = 400: 3360 of 10000 done, 787 s this session, about 26 min to go 
+2026-12-03 20:07:21   N = 400: 3600 of 10000 done, 843 s this session, about 25 min to go 
+2026-12-03 20:08:20   N = 400: 3840 of 10000 done, 903 s this session, about 24 min to go 
+2026-12-03 20:09:15   N = 400: 4080 of 10000 done, 957 s this session, about 23 min to go 
+2026-12-03 20:10:11   N = 400: 4320 of 10000 done, 1014 s this session, about 22 min to go 
+2026-12-03 20:11:16   N = 400: 4560 of 10000 done, 1078 s this session, about 21 min to go 
+2026-12-03 20:12:11   N = 400: 4800 of 10000 done, 1133 s this session, about 20 min to go 
+2026-12-03 20:13:10   N = 400: 5040 of 10000 done, 1192 s this session, about 20 min to go 
+2026-12-03 20:14:12   N = 400: 5280 of 10000 done, 1254 s this session, about 19 min to go 
+2026-12-03 20:15:07   N = 400: 5520 of 10000 done, 1310 s this session, about 18 min to go 
+2026-12-03 20:16:00   N = 400: 5760 of 10000 done, 1363 s this session, about 17 min to go 
+2026-12-03 20:17:04   N = 400: 6000 of 10000 done, 1427 s this session, about 16 min to go 
+2026-12-03 20:17:59   N = 400: 6240 of 10000 done, 1481 s this session, about 15 min to go 
+2026-12-03 20:18:57   N = 400: 6480 of 10000 done, 1540 s this session, about 14 min to go 
+2026-12-03 20:19:56   N = 400: 6720 of 10000 done, 1598 s this session, about 13 min to go 
+2026-12-03 20:20:57   N = 400: 6960 of 10000 done, 1659 s this session, about 12 min to go 
+2026-12-03 20:21:53   N = 400: 7200 of 10000 done, 1715 s this session, about 11 min to go 
+2026-12-03 20:22:48   N = 400: 7440 of 10000 done, 1771 s this session, about 10 min to go 
+2026-12-03 20:23:46   N = 400: 7680 of 10000 done, 1828 s this session, about 9 min to go 
+2026-12-03 20:24:40   N = 400: 7920 of 10000 done, 1883 s this session, about 8 min to go 
+2026-12-03 20:25:41   N = 400: 8160 of 10000 done, 1944 s this session, about 7 min to go 
+2026-12-03 20:26:42   N = 400: 8400 of 10000 done, 2004 s this session, about 6 min to go 
+2026-12-03 20:27:32   N = 400: 8640 of 10000 done, 2054 s this session, about 5 min to go 
+2026-12-03 20:28:31   N = 400: 8880 of 10000 done, 2114 s this session, about 4 min to go 
+2026-12-03 20:29:28   N = 400: 9120 of 10000 done, 2171 s this session, about 3 min to go 
+2026-12-03 20:30:26   N = 400: 9360 of 10000 done, 2228 s this session, about 3 min to go 
+2026-12-03 20:31:24   N = 400: 9600 of 10000 done, 2286 s this session, about 2 min to go 
+2026-12-03 20:32:17   N = 400: 9840 of 10000 done, 2339 s this session, about 1 min to go 
+2026-12-03 20:32:54   N = 400: 10000 of 10000 done, 2377 s this session, about 0 min to go 
+2026-12-03 20:32:54 N = 400: 10000 of 10000 replications completed, 0 failed; data sets redrawn for an alternative chosen fewer than 25 times: 102; fits not converged: 0 
+2026-12-03 20:32:54   base pairs against the most chosen alternative in 10000 of 10000; CUE not converged: 41 (all pairs), 0 (base pairs); CUE with a warning: 352, 0; two-step not converged: 0, 0 
+2026-12-03 20:32:54   Small-Hsiao, one split: drawn again because a half separated in 0 replications 
+2026-12-03 20:32:54   iterated GMM did not settle: 3752 (all pairs), 0 (base pairs); warnings per replication 0.42; 1.2 s per replication on one worker 
+2026-12-03 20:32:54   covariance difference not positive semidefinite: Hausman-McFadden (drop non-base) 0.594, Q1 all pairs 0.997, Q1 base pairs 0.990; negative statistics: 0.292, 0.460, 0.322 
+
+Rejection rates, N = 400, 10000 replications (Monte Carlo standard error 0.0022 at 0.05 and 0.0030 at 0.10)
+test                                              0.05     0.10     NA   Fok and Paap, Table 3 (0.05 / 0.10)
+Hausman-McFadden, difference, drop non-base     0.0855   0.1042      0   0.10 / 0.12
+Hausman-McFadden, difference, drop base         0.0812   0.1001      0   
+Hausman-McFadden, joint, drop non-base          0.0244   0.0531      0   
+Hausman-McFadden, joint, drop base              0.0245   0.0489      0   
+Hausman-McFadden, fitted, drop non-base         0.1032   0.1521      0   
+Hausman-McFadden, fitted, drop base             0.1047   0.1555      0   
+Small-Hsiao, one split, drop non-base           0.0654   0.1186      0   0.07 / 0.12
+Small-Hsiao, one split, drop base               0.0551   0.1101      0   
+Small-Hsiao, median of ten, drop non-base       0.0000   0.0006      0   
+Small-Hsiao, median of ten, drop base           0.0002   0.0015      0   
+Q1 difference, all pairs                        0.0554   0.0652      0   0.07 / 0.08
+Q1 joint, all pairs                             0.0376   0.0746      0   
+Q1 difference, base pairs                       0.0676   0.0810      0   0.08 / 0.10
+Q1 joint, base pairs                            0.0237   0.0483      0   
+Q2 CUE, all pairs                               0.0393   0.0838     41   0.04 / 0.09
+Q2 two-step, all pairs                          0.0716   0.1350      0   
+Q2 iterated, all pairs                          0.1052   0.1746      0   
+Q2 projected, all pairs                         0.0388   0.0776      0   
+Q2 CUE, base pairs                              0.0539   0.1063      0   0.05 / 0.10
+Q2 two-step, base pairs                         0.0543   0.1069      0   
+Q2 iterated, base pairs                         0.0541   0.1066      0   
+
+2026-12-03 20:32:54 N = 1000: 10000 replications to run (0 already in fp_design_size_N1000.csv) 
+2026-12-03 20:34:22   N = 1000: 240 of 10000 done, 87 s this session, about 59 min to go 
+2026-12-03 20:35:48   N = 1000: 480 of 10000 done, 174 s this session, about 57 min to go 
+2026-12-03 20:37:13   N = 1000: 720 of 10000 done, 258 s this session, about 55 min to go 
+2026-12-03 20:38:48   N = 1000: 960 of 10000 done, 353 s this session, about 55 min to go 
+2026-12-03 20:40:33   N = 1000: 1200 of 10000 done, 459 s this session, about 56 min to go 
+2026-12-03 20:41:54   N = 1000: 1440 of 10000 done, 539 s this session, about 53 min to go 
+2026-12-03 20:43:22   N = 1000: 1680 of 10000 done, 628 s this session, about 52 min to go 
+2026-12-03 20:44:57   N = 1000: 1920 of 10000 done, 723 s this session, about 51 min to go 
+2026-12-03 20:46:32   N = 1000: 2160 of 10000 done, 817 s this session, about 49 min to go 
+2026-12-03 20:47:58   N = 1000: 2400 of 10000 done, 904 s this session, about 48 min to go 
+2026-12-03 20:49:27   N = 1000: 2640 of 10000 done, 992 s this session, about 46 min to go 
+2026-12-03 20:51:07   N = 1000: 2880 of 10000 done, 1092 s this session, about 45 min to go 
+2026-12-03 20:52:37   N = 1000: 3120 of 10000 done, 1183 s this session, about 43 min to go 
+2026-12-03 20:54:39   N = 1000: 3360 of 10000 done, 1304 s this session, about 43 min to go 
+2026-12-03 20:56:00   N = 1000: 3600 of 10000 done, 1386 s this session, about 41 min to go 
+2026-12-03 20:57:44   N = 1000: 3840 of 10000 done, 1490 s this session, about 40 min to go 
+2026-12-03 20:59:23   N = 1000: 4080 of 10000 done, 1588 s this session, about 38 min to go 
+2026-12-03 21:00:53   N = 1000: 4320 of 10000 done, 1678 s this session, about 37 min to go 
+2026-12-03 21:02:21   N = 1000: 4560 of 10000 done, 1767 s this session, about 35 min to go 
+2026-12-03 21:03:45   N = 1000: 4800 of 10000 done, 1851 s this session, about 33 min to go 
+2026-12-03 21:05:16   N = 1000: 5040 of 10000 done, 1942 s this session, about 32 min to go 
+2026-12-03 21:06:50   N = 1000: 5280 of 10000 done, 2035 s this session, about 30 min to go 
+2026-12-03 21:08:24   N = 1000: 5520 of 10000 done, 2130 s this session, about 29 min to go 
+2026-12-03 21:09:54   N = 1000: 5760 of 10000 done, 2220 s this session, about 27 min to go 
+2026-12-03 21:11:38   N = 1000: 6000 of 10000 done, 2323 s this session, about 26 min to go 
+2026-12-03 21:13:06   N = 1000: 6240 of 10000 done, 2412 s this session, about 24 min to go 
+2026-12-03 21:14:40   N = 1000: 6480 of 10000 done, 2505 s this session, about 23 min to go 
+2026-12-03 21:16:20   N = 1000: 6720 of 10000 done, 2605 s this session, about 21 min to go 
+2026-12-03 21:17:49   N = 1000: 6960 of 10000 done, 2695 s this session, about 20 min to go 
+2026-12-03 21:19:17   N = 1000: 7200 of 10000 done, 2783 s this session, about 18 min to go 
+2026-12-03 21:20:46   N = 1000: 7440 of 10000 done, 2871 s this session, about 16 min to go 
+2026-12-03 21:22:16   N = 1000: 7680 of 10000 done, 2961 s this session, about 15 min to go 
+2026-12-03 21:23:46   N = 1000: 7920 of 10000 done, 3052 s this session, about 13 min to go 
+2026-12-03 21:25:19   N = 1000: 8160 of 10000 done, 3144 s this session, about 12 min to go 
+2026-12-03 21:26:44   N = 1000: 8400 of 10000 done, 3229 s this session, about 10 min to go 
+2026-12-03 21:28:12   N = 1000: 8640 of 10000 done, 3318 s this session, about 9 min to go 
+2026-12-03 21:29:46   N = 1000: 8880 of 10000 done, 3411 s this session, about 7 min to go 
+2026-12-03 21:31:17   N = 1000: 9120 of 10000 done, 3502 s this session, about 6 min to go 
+2026-12-03 21:32:43   N = 1000: 9360 of 10000 done, 3589 s this session, about 4 min to go 
+2026-12-03 21:34:14   N = 1000: 9600 of 10000 done, 3680 s this session, about 3 min to go 
+2026-12-03 21:35:44   N = 1000: 9840 of 10000 done, 3770 s this session, about 1 min to go 
+2026-12-03 21:36:41   N = 1000: 10000 of 10000 done, 3827 s this session, about 0 min to go 
+2026-12-03 21:36:41 N = 1000: 10000 of 10000 replications completed, 0 failed; data sets redrawn for an alternative chosen fewer than 25 times: 0; fits not converged: 0 
+2026-12-03 21:36:41   base pairs against the most chosen alternative in 10000 of 10000; CUE not converged: 22 (all pairs), 0 (base pairs); CUE with a warning: 172, 0; two-step not converged: 0, 0 
+2026-12-03 21:36:41   Small-Hsiao, one split: drawn again because a half separated in 0 replications 
+2026-12-03 21:36:41   iterated GMM did not settle: 2440 (all pairs), 0 (base pairs); warnings per replication 0.26; 2.0 s per replication on one worker 
+2026-12-03 21:36:41   covariance difference not positive semidefinite: Hausman-McFadden (drop non-base) 0.480, Q1 all pairs 0.958, Q1 base pairs 0.965; negative statistics: 0.202, 0.401, 0.262 
+
+Rejection rates, N = 1000, 10000 replications (Monte Carlo standard error 0.0022 at 0.05 and 0.0030 at 0.10)
+test                                              0.05     0.10     NA   Fok and Paap, Table 3 (0.05 / 0.10)
+Hausman-McFadden, difference, drop non-base     0.0959   0.1192      0   0.10 / 0.13
+Hausman-McFadden, difference, drop base         0.0961   0.1215      0   
+Hausman-McFadden, joint, drop non-base          0.0293   0.0673      0   
+Hausman-McFadden, joint, drop base              0.0301   0.0616      0   
+Hausman-McFadden, fitted, drop non-base         0.0833   0.1322      0   
+Hausman-McFadden, fitted, drop base             0.0828   0.1316      0   
+Small-Hsiao, one split, drop non-base           0.0560   0.1068      0   0.05 / 0.10
+Small-Hsiao, one split, drop base               0.0526   0.0991      0   
+Small-Hsiao, median of ten, drop non-base       0.0000   0.0009      0   
+Small-Hsiao, median of ten, drop base           0.0000   0.0007      0   
+Q1 difference, all pairs                        0.0834   0.0989      0   0.10 / 0.11
+Q1 joint, all pairs                             0.0360   0.0750      0   
+Q1 difference, base pairs                       0.0830   0.1030      0   0.08 / 0.10
+Q1 joint, base pairs                            0.0295   0.0609      0   
+Q2 CUE, all pairs                               0.0443   0.0943     22   0.04 / 0.09
+Q2 two-step, all pairs                          0.0657   0.1226      0   
+Q2 iterated, all pairs                          0.0865   0.1488      0   
+Q2 projected, all pairs                         0.0375   0.0803      0   
+Q2 CUE, base pairs                              0.0468   0.1003      0   0.05 / 0.10
+Q2 two-step, base pairs                         0.0470   0.1005      0   
+Q2 iterated, base pairs                         0.0469   0.1003      0   
+
+2026-12-03 21:36:41 N = 4000: 10000 replications to run (0 already in fp_design_size_N4000.csv) 
+2026-12-03 21:41:37   N = 4000: 240 of 10000 done, 296 s this session, about 200 min to go 
+2026-12-03 21:46:17   N = 4000: 480 of 10000 done, 576 s this session, about 190 min to go 
+2026-12-03 21:50:29   N = 4000: 720 of 10000 done, 828 s this session, about 178 min to go 
+2026-12-03 21:54:42   N = 4000: 960 of 10000 done, 1081 s this session, about 170 min to go 
+2026-12-03 21:58:52   N = 4000: 1200 of 10000 done, 1331 s this session, about 163 min to go 
+2026-12-03 22:03:07   N = 4000: 1440 of 10000 done, 1585 s this session, about 157 min to go 
+2026-12-03 22:07:19   N = 4000: 1680 of 10000 done, 1838 s this session, about 152 min to go 
+2026-12-03 22:11:56   N = 4000: 1920 of 10000 done, 2115 s this session, about 148 min to go 
+2026-12-03 22:16:03   N = 4000: 2160 of 10000 done, 2362 s this session, about 143 min to go 
+2026-12-03 22:20:13   N = 4000: 2400 of 10000 done, 2612 s this session, about 138 min to go 
+2026-12-03 22:24:24   N = 4000: 2640 of 10000 done, 2863 s this session, about 133 min to go 
+2026-12-03 22:28:47   N = 4000: 2880 of 10000 done, 3126 s this session, about 129 min to go 
+2026-12-03 22:33:41   N = 4000: 3120 of 10000 done, 3419 s this session, about 126 min to go 
+2026-12-03 22:37:31   N = 4000: 3360 of 10000 done, 3650 s this session, about 120 min to go 
+2026-12-03 22:41:11   N = 4000: 3600 of 10000 done, 3870 s this session, about 115 min to go 
+2026-12-03 22:45:06   N = 4000: 3840 of 10000 done, 4105 s this session, about 110 min to go 
+2026-12-03 22:49:13   N = 4000: 4080 of 10000 done, 4352 s this session, about 105 min to go 
+2026-12-03 22:53:14   N = 4000: 4320 of 10000 done, 4593 s this session, about 101 min to go 
+2026-12-03 22:56:51   N = 4000: 4560 of 10000 done, 4810 s this session, about 96 min to go 
+2026-12-03 23:00:48   N = 4000: 4800 of 10000 done, 5047 s this session, about 91 min to go 
+2026-12-03 23:04:47   N = 4000: 5040 of 10000 done, 5285 s this session, about 87 min to go 
+2026-12-03 23:08:53   N = 4000: 5280 of 10000 done, 5532 s this session, about 82 min to go 
+2026-12-03 23:12:48   N = 4000: 5520 of 10000 done, 5767 s this session, about 78 min to go 
+2026-12-03 23:16:50   N = 4000: 5760 of 10000 done, 6009 s this session, about 74 min to go 
+2026-12-03 23:20:45   N = 4000: 6000 of 10000 done, 6244 s this session, about 69 min to go 
+2026-12-03 23:25:17   N = 4000: 6240 of 10000 done, 6515 s this session, about 65 min to go 
+2026-12-03 23:30:04   N = 4000: 6480 of 10000 done, 6803 s this session, about 62 min to go 
+2026-12-03 23:34:22   N = 4000: 6720 of 10000 done, 7061 s this session, about 57 min to go 
+2026-12-03 23:38:05   N = 4000: 6960 of 10000 done, 7284 s this session, about 53 min to go 
+2026-12-03 23:42:25   N = 4000: 7200 of 10000 done, 7544 s this session, about 49 min to go 
+2026-12-03 23:46:46   N = 4000: 7440 of 10000 done, 7808 s this session, about 45 min to go 
+2026-12-03 23:50:33   N = 4000: 7680 of 10000 done, 8035 s this session, about 40 min to go 
+2026-12-03 23:54:33   N = 4000: 7920 of 10000 done, 8275 s this session, about 36 min to go 
+2026-12-03 23:59:04   N = 4000: 8160 of 10000 done, 8546 s this session, about 32 min to go 
+2026-12-04 00:02:50   N = 4000: 8400 of 10000 done, 8772 s this session, about 28 min to go 
+2026-12-04 00:06:54   N = 4000: 8640 of 10000 done, 9016 s this session, about 24 min to go 
+2026-12-04 00:10:44   N = 4000: 8880 of 10000 done, 9246 s this session, about 19 min to go 
+2026-12-04 00:14:46   N = 4000: 9120 of 10000 done, 9488 s this session, about 15 min to go 
+2026-12-04 00:19:00   N = 4000: 9360 of 10000 done, 9742 s this session, about 11 min to go 
+2026-12-04 00:23:34   N = 4000: 9600 of 10000 done, 10016 s this session, about 7 min to go 
+2026-12-04 00:27:58   N = 4000: 9840 of 10000 done, 10280 s this session, about 3 min to go 
+2026-12-04 00:31:01   N = 4000: 10000 of 10000 done, 10463 s this session, about 0 min to go 
+2026-12-04 00:31:01 N = 4000: 10000 of 10000 replications completed, 0 failed; data sets redrawn for an alternative chosen fewer than 25 times: 0; fits not converged: 0 
+2026-12-04 00:31:01   base pairs against the most chosen alternative in 10000 of 10000; CUE not converged: 7 (all pairs), 0 (base pairs); CUE with a warning: 82, 0; two-step not converged: 1, 0 
+2026-12-04 00:31:01   Small-Hsiao, one split: drawn again because a half separated in 0 replications 
+2026-12-04 00:31:01   iterated GMM did not settle: 1081 (all pairs), 0 (base pairs); warnings per replication 0.12; 5.5 s per replication on one worker 
+2026-12-04 00:31:01   covariance difference not positive semidefinite: Hausman-McFadden (drop non-base) 0.332, Q1 all pairs 0.709, Q1 base pairs 0.833; negative statistics: 0.114, 0.262, 0.188 
+
+Rejection rates, N = 4000, 10000 replications (Monte Carlo standard error 0.0022 at 0.05 and 0.0030 at 0.10)
+test                                              0.05     0.10     NA   Fok and Paap, Table 3 (0.05 / 0.10)
+Hausman-McFadden, difference, drop non-base     0.1044   0.1365      0   0.10 / 0.14
+Hausman-McFadden, difference, drop base         0.0955   0.1286      0   
+Hausman-McFadden, joint, drop non-base          0.0445   0.0897      0   
+Hausman-McFadden, joint, drop base              0.0371   0.0808      0   
+Hausman-McFadden, fitted, drop non-base         0.0692   0.1200      0   
+Hausman-McFadden, fitted, drop base             0.0619   0.1150      0   
+Small-Hsiao, one split, drop non-base           0.0526   0.1041      0   0.05 / 0.10
+Small-Hsiao, one split, drop base               0.0486   0.0990      0   
+Small-Hsiao, median of ten, drop non-base       0.0000   0.0004      0   
+Small-Hsiao, median of ten, drop base           0.0000   0.0009      0   
+Q1 difference, all pairs                        0.1392   0.1686      0   0.14 / 0.18
+Q1 joint, all pairs                             0.0427   0.0853      0   
+Q1 difference, base pairs                       0.1006   0.1245      0   0.11 / 0.14
+Q1 joint, base pairs                            0.0411   0.0805      0   
+Q2 CUE, all pairs                               0.0476   0.0937      7   0.05 / 0.10
+Q2 two-step, all pairs                          0.0564   0.1083      0   
+Q2 iterated, all pairs                          0.0661   0.1202      0   
+Q2 projected, all pairs                         0.0438   0.0864      0   
+Q2 CUE, base pairs                              0.0479   0.0995      0   0.05 / 0.10
+Q2 two-step, base pairs                         0.0479   0.0995      0   
+Q2 iterated, base pairs                         0.0479   0.0995      0   
+
+2026-12-04 00:31:01 N = 10000: 10000 replications to run (0 already in fp_design_size_N10000.csv) 
+2026-12-04 00:40:32   N = 10000: 240 of 10000 done, 571 s this session, about 387 min to go 
+2026-12-04 00:49:16   N = 10000: 480 of 10000 done, 1095 s this session, about 362 min to go 
+2026-12-04 00:58:42   N = 10000: 720 of 10000 done, 1661 s this session, about 357 min to go 
+2026-12-04 01:07:25   N = 10000: 960 of 10000 done, 2184 s this session, about 343 min to go 
+2026-12-04 01:16:08   N = 10000: 1200 of 10000 done, 2707 s this session, about 331 min to go 
+2026-12-04 01:26:14   N = 10000: 1440 of 10000 done, 3313 s this session, about 328 min to go 
+2026-12-04 01:35:24   N = 10000: 1680 of 10000 done, 3863 s this session, about 319 min to go 
+2026-12-04 01:43:50   N = 10000: 1920 of 10000 done, 4370 s this session, about 306 min to go 
+2026-12-04 01:52:21   N = 10000: 2160 of 10000 done, 4880 s this session, about 295 min to go 
+2026-12-04 02:00:36   N = 10000: 2400 of 10000 done, 5375 s this session, about 284 min to go 
+2026-12-04 02:08:36   N = 10000: 2640 of 10000 done, 5855 s this session, about 272 min to go 
+2026-12-04 02:17:34   N = 10000: 2880 of 10000 done, 6393 s this session, about 263 min to go 
+2026-12-04 02:25:04   N = 10000: 3120 of 10000 done, 6843 s this session, about 251 min to go 
+2026-12-04 02:32:41   N = 10000: 3360 of 10000 done, 7300 s this session, about 240 min to go 
+2026-12-04 02:40:40   N = 10000: 3600 of 10000 done, 7779 s this session, about 231 min to go 
+2026-12-04 02:48:43   N = 10000: 3840 of 10000 done, 8262 s this session, about 221 min to go 
+2026-12-04 02:55:44   N = 10000: 4080 of 10000 done, 8683 s this session, about 210 min to go 
+2026-12-04 03:04:22   N = 10000: 4320 of 10000 done, 9202 s this session, about 202 min to go 
+2026-12-04 03:14:01   N = 10000: 4560 of 10000 done, 9780 s this session, about 194 min to go 
+2026-12-04 03:22:33   N = 10000: 4800 of 10000 done, 10292 s this session, about 186 min to go 
+2026-12-04 03:30:59   N = 10000: 5040 of 10000 done, 10798 s this session, about 177 min to go 
+2026-12-04 03:39:30   N = 10000: 5280 of 10000 done, 11309 s this session, about 168 min to go 
+2026-12-04 03:47:08   N = 10000: 5520 of 10000 done, 11767 s this session, about 159 min to go 
+2026-12-04 03:55:19   N = 10000: 5760 of 10000 done, 12258 s this session, about 150 min to go 
+2026-12-04 04:03:54   N = 10000: 6000 of 10000 done, 12773 s this session, about 142 min to go 
+2026-12-04 04:12:03   N = 10000: 6240 of 10000 done, 13262 s this session, about 133 min to go 
+2026-12-04 04:20:35   N = 10000: 6480 of 10000 done, 13774 s this session, about 125 min to go 
+2026-12-04 04:29:00   N = 10000: 6720 of 10000 done, 14279 s this session, about 116 min to go 
+2026-12-04 04:37:07   N = 10000: 6960 of 10000 done, 14766 s this session, about 107 min to go 
+2026-12-04 04:45:49   N = 10000: 7200 of 10000 done, 15289 s this session, about 99 min to go 
+2026-12-04 04:54:39   N = 10000: 7440 of 10000 done, 15818 s this session, about 91 min to go 
+2026-12-04 05:03:48   N = 10000: 7680 of 10000 done, 16367 s this session, about 82 min to go 
+2026-12-04 05:12:30   N = 10000: 7920 of 10000 done, 16890 s this session, about 74 min to go 
+2026-12-04 05:20:52   N = 10000: 8160 of 10000 done, 17391 s this session, about 65 min to go 
+2026-12-04 05:30:28   N = 10000: 8400 of 10000 done, 17967 s this session, about 57 min to go 
+2026-12-04 05:42:27   N = 10000: 8640 of 10000 done, 18686 s this session, about 49 min to go 
+2026-12-04 05:55:47   N = 10000: 8880 of 10000 done, 19486 s this session, about 41 min to go 
+2026-12-04 06:08:44   N = 10000: 9120 of 10000 done, 20263 s this session, about 33 min to go 
+2026-12-04 06:18:08   N = 10000: 9360 of 10000 done, 20827 s this session, about 24 min to go 
+2026-12-04 06:30:05   N = 10000: 9600 of 10000 done, 21544 s this session, about 15 min to go 
+2026-12-04 06:43:13   N = 10000: 9840 of 10000 done, 22332 s this session, about 6 min to go 
+2026-12-04 06:53:51   N = 10000: 10000 of 10000 done, 22970 s this session, about 0 min to go 
+2026-12-04 06:53:51 N = 10000: 10000 of 10000 replications completed, 0 failed; data sets redrawn for an alternative chosen fewer than 25 times: 0; fits not converged: 0 
+2026-12-04 06:53:51   base pairs against the most chosen alternative in 10000 of 10000; CUE not converged: 4 (all pairs), 0 (base pairs); CUE with a warning: 51, 0; two-step not converged: 0, 0 
+2026-12-04 06:53:51   Small-Hsiao, one split: drawn again because a half separated in 0 replications 
+2026-12-04 06:53:51   iterated GMM did not settle: 568 (all pairs), 0 (base pairs); warnings per replication 0.06; 12.6 s per replication on one worker 
+2026-12-04 06:53:51   covariance difference not positive semidefinite: Hausman-McFadden (drop non-base) 0.260, Q1 all pairs 0.525, Q1 base pairs 0.686; negative statistics: 0.079, 0.166, 0.152 
+
+Rejection rates, N = 10000, 10000 replications (Monte Carlo standard error 0.0022 at 0.05 and 0.0030 at 0.10)
+test                                              0.05     0.10     NA   Fok and Paap, Table 3 (0.05 / 0.10)
+Hausman-McFadden, difference, drop non-base     0.0848   0.1204      0   0.08 / 0.13
+Hausman-McFadden, difference, drop base         0.0894   0.1314      0   
+Hausman-McFadden, joint, drop non-base          0.0395   0.0835      0   
+Hausman-McFadden, joint, drop base              0.0416   0.0874      0   
+Hausman-McFadden, fitted, drop non-base         0.0548   0.1044      0   
+Hausman-McFadden, fitted, drop base             0.0558   0.1060      0   
+Small-Hsiao, one split, drop non-base           0.0510   0.0999      0   0.05 / 0.10
+Small-Hsiao, one split, drop base               0.0508   0.0996      0   
+Small-Hsiao, median of ten, drop non-base       0.0000   0.0003      0   
+Small-Hsiao, median of ten, drop base           0.0000   0.0003      0   
+Q1 difference, all pairs                        0.1376   0.1767      0   0.14 / 0.18
+Q1 joint, all pairs                             0.0431   0.0906      0   
+Q1 difference, base pairs                       0.0987   0.1328      0   0.10 / 0.14
+Q1 joint, base pairs                            0.0437   0.0907      0   
+Q2 CUE, all pairs                               0.0500   0.1001      4   0.05 / 0.10
+Q2 two-step, all pairs                          0.0570   0.1074      0   
+Q2 iterated, all pairs                          0.0603   0.1127      0   
+Q2 projected, all pairs                         0.0461   0.0936      0   
+Q2 CUE, base pairs                              0.0498   0.0953      0   0.05 / 0.10
+Q2 two-step, base pairs                         0.0498   0.0953      0   
+Q2 iterated, base pairs                         0.0498   0.0953      0   
+
+2026-12-04 06:53:51 done 
+Session: R version 4.6.1 (2026-06-24 ucrt) 
+R version 4.6.1 (2026-06-24 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26300)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] LC_COLLATE=English_United States.utf8 
+[2] LC_CTYPE=English_United States.utf8   
+[3] LC_MONETARY=English_United States.utf8
+[4] LC_NUMERIC=C                          
+[5] LC_TIME=English_United States.utf8    
+
+time zone: America/New_York
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] polychoice_0.1.1
+
+loaded via a namespace (and not attached):
+[1] httr_1.4.8     compiler_4.6.1 R6_2.6.1       parallel_4.6.1 tools_4.6.1   
+[6] Rcpp_1.1.2     texreg_1.39.5  Formula_1.2-6 

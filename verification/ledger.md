@@ -78,22 +78,50 @@ tests under `tests/testthat/` and the scripts in `verification/`, which
   verification/jackknife_gate_selection_run.log and .rds; in the log, the path of the temporary library
   the run used is shortened.
 
-## 4. The release build's frozen run, with the size study of the IIA tests
+## 4. The release build's frozen run, with the size studies of the IIA tests
 
-Frozen run of polychoice 0.1.0, 2026-11-15 to 11-16, build f46ebb007be6, run folder
-verification/runs/f46ebb007be6. The build id is the fingerprint of the package's files
-(fingerprint.txt in the run folder); status.txt has one header line per segment of the run.
+Frozen run of polychoice 0.1.1, 2026-12-03 to 12-08, build 8e7167c938c7, run folder
+verification/runs/8e7167c938c7. The build id is the fingerprint of the package's files
+(fingerprint.txt in the run folder); status.txt has one header line per segment of the run. The
+released source differs from the frozen build in documentation only: the DESCRIPTION text, NEWS, and
+the help and vignette text that quote this run. The run of 0.1.0 is in verification/runs/f46ebb007be6;
+outside the tests of IIA, every study below gives the same results on both versions.
 
-* **Tests and check.** 1,454 expectations, 0 failed, warnings, errors or skipped. R CMD check
-  --as-cran: 0 errors, 0 warnings, 3 NOTEs (a new submission; pandoc and V8 missing locally). The
-  precomputed vignettes knitted again on the build reproduce the shipped ones.
-* **Size study of the IIA tests** (size_check_iia.R, q1_covariance_check.R; the multinomial logit, J = 3, four
-  covariates, n = 1,000, 300 replications). Rejection at 0.05 / 0.10: Hausman-McFadden difference form
-  0.077 / 0.163, joint form 0.020 / 0.047; Small-Hsiao with one split 0.040 / 0.047, ten-split median
-  0; Q2 0.063 / 0.063 / 0.060. Q1 at 0.05: joint 0.057, difference 0.043; at 1,000 replications and
-  0.01 / 0.05 / 0.10, joint 0.015 / 0.062 / 0.112 and difference 0.033 / 0.042 / 0.049. The
-  Hausman-McFadden difference form is not positive semi-definite in 0.79 of the replications, and
-  0.436 of Q1's difference statistics are negative.
+* **Tests and check.** 1,739 expectations, 0 failed, warnings, errors or skipped. R CMD check
+  --as-cran: 0 errors, 0 warnings, 3 NOTEs (a new submission; pandoc and V8 missing locally).
+* **Size of the IIA tests on the design of Fok and Paap (2025, Section 3.1, DGP 1)**
+  (fp_design_size.R; 10,000 replications at each of N = 400, 1,000, 4,000 and 10,000). Rejection at
+  0.05, in that order of N: Q2 by the continuously updated estimator, all pairs, 0.039 / 0.044 /
+  0.048 / 0.050; Q1 difference form, all pairs, 0.055 / 0.083 / 0.139 / 0.138, and joint form 0.038 /
+  0.036 / 0.043 / 0.043; Hausman-McFadden dropping a non-base alternative, difference form 0.086 /
+  0.096 / 0.104 / 0.085, and joint form 0.024 / 0.029 / 0.045 / 0.040; Small-Hsiao with one split
+  0.065 / 0.056 / 0.053 / 0.051, and the median of ten splits at most 0.0002. The iterated GMM
+  estimator did not settle with all pairs in 3,752 / 2,440 / 1,081 / 568 of the 10,000 samples, and
+  the continuously updated one gave no statistic in 41 / 22 / 7 / 4. The log sets every rate beside
+  the one in Fok and Paap's Table 3.
+* **Size of the IIA tests on the package's own design** (size_check_iia.R, q1_covariance_check.R; the
+  multinomial logit, J = 3, four covariates, n = 1,000, 300 replications). Rejection at 0.05 / 0.10:
+  Hausman-McFadden difference form 0.077 / 0.090 dropping one alternative and 0.163 / 0.203 dropping
+  the other, joint form 0.020 / 0.040 and 0.047 / 0.103; Small-Hsiao with one split 0.060 / 0.127 and
+  0.060 / 0.090, ten-split median 0; Q2 continuously updated 0.060 / 0.103, two-step 0.063 / 0.110.
+  Q1 at 0.05: joint 0.057, difference 0.030; at 1,000 replications and 0.01 / 0.05 / 0.10, joint
+  0.015 / 0.062 / 0.112 and difference 0.031 / 0.036 / 0.043. The Hausman-McFadden difference form
+  is not positive semi-definite in 0.79 of the replications, and 0.423 of Q1's difference statistics
+  are negative.
+* **The tests of IIA on samples drawn from the fitted `pa2006` model** (2,000 samples).
+  hhat_null_pa2006: the fitted form of the Hausman-McFadden test rejects 0.644 at 0.05, the joint
+  form 0.005 and the difference form 0.032. sh_null_pa2006: one Small-Hsiao split rejects 0.047 to
+  0.060 over the rows with a statistic; 0.269 of the samples have no statistic for three of the four
+  alternatives, since every split separates there; the first split was drawn again in 0.454 of the
+  samples. cue_na_pa2006 (1,000 samples): Q2 has no statistic in 24 of the 860 samples that are not
+  separated.
+* **The forms of Q2 on a design with a continuous covariate** (q2_gmm_forms_size.R; 2,000
+  replications, 9 degrees of freedom). Rejection at 0.05 / 0.10: continuously updated 0.036 / 0.074,
+  two-step 0.122 / 0.199, projected 0.014 / 0.035.
+* **Few clusters** (fewcluster_size.R; 400 replications, joint forms on a clustered covariance).
+  Rejection at 0.05 with 8, 9, 12, 20, 60, 200 and 800 clusters: Q1 (7 degrees of freedom) 0.918 /
+  0.823 / 0.615 / 0.328 / 0.110 / 0.068 / 0.058; Hausman-McFadden (5 degrees of freedom) 0.580 /
+  0.525 / 0.343 / 0.180 / 0.105 / 0.053 / 0.055.
 * **Jackknife gate.** jackknife_gate_mc.R reproduces the selection run (kappa 2.5; stationary refusal
   0.025 / 0.030 / 0.010, regime change 0.925 / 1 / 1, omitted trend 0.525 / 1 / 1). On the holdout's
   fresh seeds the stationary refusal is at most 0.025.

@@ -4,23 +4,30 @@
 \alias{hausman_mcfadden}
 \title{Hausman-McFadden test of IIA}
 \usage{
-hausman_mcfadden(object, drop = NULL, vcov = c("difference", "joint"))
+hausman_mcfadden(
+  object,
+  drop = NULL,
+  vcov = c("difference", "joint", "fitted")
+)
 }
 \arguments{
 \item{object}{A fitted \code{\link[=mnl]{mnl()}} model with at least three alternatives.
-A fit with diverging coefficients (separation) draws a warning: the
-contrasts then compare estimates that do not exist and can reject
-spuriously.}
+A fit with diverging coefficients (separation) draws a warning, and the
+test leaves the diverging directions out of its comparisons (see
+Details).}
 
 \item{drop}{Alternatives to drop, one at a time (labels or indices); default
 all of them.}
 
-\item{vcov}{\code{"difference"} (default) or \code{"joint"}; see Details.}
+\item{vcov}{\code{"difference"} (default), \code{"fitted"}, or \code{"joint"}; see Details.}
 }
 \value{
 A data frame of class \code{"iia_test"} with one row per dropped
 alternative: \code{alternative}, \code{statistic}, \code{df}, \code{p.value}, \code{psd} (was the
 covariance of the difference positive semi-definite), and \code{n_restricted}.
+Where diverging directions were left out, the attribute \code{"hm_left_out"}
+holds, for each such row's alternative, their number (\code{rank}) and the
+coefficients that move along them (\code{terms}).
 }
 \description{
 For each dropped alternative, compares the multinomial logit estimated on the
@@ -44,24 +51,74 @@ observed information (the form the Hausman lemma requires; the fit's own
 robust or cluster covariance is not used here). The difference of covariance
 matrices need not be positive semi-definite in finite samples; the result
 then reports \code{psd = FALSE}, a negative statistic is shown as computed, and
-its p-value is 1 (Hausman and McFadden 1984, p. 1226, and Long and Freese
-2014 read a negative statistic as no evidence against IIA). A positive
-statistic with \code{psd = FALSE} is unreliable: in the package's size study the
-difference form rejected well above the nominal level. It stays the default
-because it is the form the literature and Stata's \code{hausman} report, so that
-published values can be reproduced; the joint form is the one to rely on.
+its p-value is 1, the convention of Hausman and McFadden (1984, p. 1226)
+and Long and Freese (2014). Vijverberg (2011) shows that violations of IIA
+can also produce large negative values, so a negative statistic is not
+evidence for IIA either. A positive statistic with \code{psd = FALSE} is
+unreliable: in the package's size study the difference form rejected well
+above the nominal level. It stays the default because it is the form the
+literature and Stata's \code{hausman} report, so that published values can be
+reproduced.
+\code{vcov = "fitted"} is Vijverberg's (2011) \eqn{\hat H}, the alternative
+Hausman and McFadden (1984, p. 1226) mention: the contrast is the same, and
+the restricted estimator's covariance is the inverse of its expected
+information at the full-model estimate, with every case counted with the
+full model's fitted probabilities of the alternatives kept (in place of the
+cases that chose them). Both covariances are then evaluated at the same
+estimate, and their difference is positive semi-definite by construction.
+Vijverberg finds its small-sample distribution close to the chi-square in
+his designs, which have continuous covariates, where the difference
+form's is not. It can be far from the chi-square where the full model adds
+little information over the restricted one in some directions, so that
+the covariance difference is nearly singular relative to the full model's
+covariance; with case-specific covariates only, binary ones in
+particular, that information comes only from the curvature of the logit.
+On the \code{pa2006} data of the IIA vignette, with the choices simulated from
+the fitted model so that IIA holds, it rejected 64 percent of the time at
+the 5 percent level when abstention was dropped (median 37 on 16 degrees
+of freedom), against 0.5 percent for the joint form and 3.2 percent for
+the difference form. Small and Hsiao (1985, Table 1 and p. 625) report
+values of 1,583 and 1,436 from it, "sometimes ridiculous results" where
+the covariance difference is nearly singular, and Vijverberg (2011,
+Appendix E) shows that changes in the seventh digit of the estimates can
+then move it drastically. \code{\link[=boot_pvalue]{boot_pvalue()}} calibrates it. Like the
+difference form, it takes the cases as independent.
 \code{vcov = "joint"} instead estimates the covariance of the difference from the
 stacked per-case scores of the two fits (the seemingly-unrelated-estimation
 device of Weesie 1999; Stata's \verb{mlogtest, suest}): \eqn{V_r + V_f - C - C'}
 with the sandwich covariances and cross-covariance, positive semi-definite
-by construction and valid with heteroskedasticity and, when the fit has a
-\code{cluster}, clustering.
+by construction and valid with heteroskedasticity. Vijverberg (2011) finds
+it very conservative in small samples and, after size correction, less
+powerful than \eqn{\hat H}. On a fit whose covariance is clustered
+(\code{se = "cluster"}) its scores are summed by cluster, and its chi-square
+reference holds as the number of clusters \eqn{G} grows. The covariance
+then has rank at most \eqn{G - 1} (the scores sum to zero at the
+estimates), so where \eqn{G} is not larger than the number of restricted
+parameters the statistic is \code{NA}, with a warning. With \eqn{G} only a few
+times that number it rejects well above the nominal level: in the
+package's checks, with 5 restricted parameters and the cases independent,
+18 percent of the time at the 5 percent level with 20 clusters and 10
+percent with 60.
+
+On a fit with diverging coefficients (quasi-complete separation) the
+estimates do not exist along the diverging directions, and a contrast
+through them compares the points where the two optimizers stopped. Each
+row then leaves out the directions along which either fit diverges: the
+full fit's, as far as they involve the restricted parameters, and the
+restricted fit's own, which can arise when the cases that chose the
+dropped alternative are removed. The contrast is compared on the other
+directions, with each fit's covariance the inverse of its information
+there, and the degrees of freedom are reduced by the number of directions
+left out. This is how \code{\link[=fp_tests]{fp_tests()}} treats \eqn{Q_1}. A row whose every
+direction is left out is \code{NA}. The statistic does not depend on how far
+out the optimizers stopped.
 }
 \examples{
 set.seed(1)
 d <- rmnl(1200, beta = cbind(b = c(0.5, -1, 0.8), c = c(-0.3, 0.6, -0.5), d = c(0.1, 0.3, 0.9)))
 m <- mnl(y ~ x1 + x2, data = d)
 hausman_mcfadden(m)
+hausman_mcfadden(m, vcov = "fitted")
 hausman_mcfadden(m, drop = "b", vcov = "joint")
 }
 \references{
@@ -74,6 +131,12 @@ sandwich estimator. \emph{Stata Technical Bulletin}, 52, 34-47.
 
 Long, J.S. and Freese, J. (2014). \emph{Regression Models for Categorical
 Dependent Variables Using Stata}, 3rd ed. Stata Press.
+
+Small, K.A. and Hsiao, C. (1985). Multinomial logit specification tests.
+\emph{International Economic Review}, 26, 619-627. \doi{10.2307/2526707}
+
+Vijverberg, W.P.M. (2011). Testing for IIA with the Hausman-McFadden test.
+IZA Discussion Paper 5826, Institute for the Study of Labor, Bonn.
 }
 \seealso{
 \code{\link[=small_hsiao]{small_hsiao()}}, \code{\link[=fp_tests]{fp_tests()}}, \code{\link[=iia_tests]{iia_tests()}}

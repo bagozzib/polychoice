@@ -1,0 +1,25 @@
+alternatives dropped: abstain, democrat, republican_other, nonresponse ; replications 2000 ; workers 6 
+replications 2000, rows 8000, samples whose refit or test failed 0, 1890 s
+
+Rejection at the 5 percent level against chi-square on df, by alternative dropped, where the row has a statistic:
+dropped              df  one split no statistic    split redrawn     median   median, mean
+abstain              16     0.0472       0.2690           0.4535     0.0000          15.18
+democrat             16     0.0520       0.2690           0.4535     0.0000          15.00
+republican_other     16     0.0492       0.2690           0.4535     0.0000          15.10
+nonresponse          16     0.0595       0.0000           0.4535     0.0000          15.74
+
+One split by k (the smallest number of choosers of an alternative with one value of a binary covariate):
+rejection at 5 percent where the row has a statistic (in brackets: the share without one)
+k     samples                abstain              democrat      republican_other           nonresponse
+0         272         0.0478 (0.000)        0.0588 (0.000)        0.0331 (0.000)        0.0551 (0.000)
+1         538             NA (1.000)            NA (1.000)            NA (1.000)        0.0651 (0.000)
+2         549         0.0474 (0.000)        0.0419 (0.000)        0.0455 (0.000)        0.0601 (0.000)
+3         355         0.0394 (0.000)        0.0592 (0.000)        0.0563 (0.000)        0.0648 (0.000)
+4         196         0.0510 (0.000)        0.0561 (0.000)        0.0714 (0.000)        0.0408 (0.000)
+5+         90         0.0667 (0.000)        0.0556 (0.000)        0.0444 (0.000)        0.0556 (0.000)
+
+one split: mean statistic 15.82 against its df 16 (rows with a statistic); rows with a statistic marked separated 0.1278
+first split drawn again in 0.4535 of the samples; draws of the first split: mean 27.97, largest 100
+
+Session: R version 4.6.1 (2026-06-24 ucrt) 
+[1] "0.1.1"

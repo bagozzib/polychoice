@@ -104,7 +104,7 @@ test_that("comparison guards: split equation without intercept, fixed effects on
 test_that("Fok-Paap Q1: the joint covariance is positive semi-definite; the variance difference is available", {
   set.seed(1); d <- rmnl(1500, beta = cbind(b = c(0.5, -1, 0.8), c = c(-0.3, 0.6, -0.5), d = c(0.1, 0.3, 0.9)))
   m <- mnl(y ~ x1 + x2, data = d)
-  fj <- fp_tests(m, tests = "cl"); fd <- fp_tests(m, tests = "cl", vcov = "difference")
+  fj <- fp_tests(m, tests = "cl", vcov = "joint"); fd <- fp_tests(m, tests = "cl")
   expect_true(fj$psd); expect_gte(fj$statistic, 0)
   expect_match(fj$test, "joint"); expect_match(fd$test, "difference")
   ## the joint covariance equals the outer product of the stacked influence functions

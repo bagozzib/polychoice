@@ -1,3 +1,118 @@
+# polychoice 0.1.1
+
+## Changes to the tests of IIA
+
+* `fp_tests()` now computes Fok and Paap's (2025) tests in the form that
+  reproduces their Table 5 (the Toronto-Montreal data, mlogit's `ModeCanada`
+  with four alternatives). The GMM estimates and Q2 statistics match every
+  printed digit. The composite-likelihood estimates and their standard
+  errors match to the second decimal, with three estimates off by 0.01, and
+  Q1 is 34.04 and -4.86 against their 34.07 and -4.89.
+  - Q2 uses the continuously updated GMM estimator by default
+    (`gmm = "cue"`; Hansen, Heaton and Yaron 1996), which reproduces their
+    GMM columns; the iterated estimator their text describes does not, and
+    stays available as `gmm = "iterated"`. The search starts from the MLE
+    and from the two-step estimate and keeps the lower minimum. Where
+    neither start reaches a minimum, Q2 is `NA`, with a warning.
+  - Q1's `vcov = "difference"` is now their covariance (eqs. 8-10), with the
+    sensitivity estimated by the outer products of the pair-level scores;
+    0.1.0 used the analytic Hessian of the composite likelihood. It is now
+    the default (0.1.0's default was `vcov = "joint"`, which is unchanged).
+    On a clustered fit the difference form takes the cases as independent;
+    `vcov = "joint"` is cluster-robust.
+  - Base pairs are taken against the most chosen alternative, as in their
+    simulations and application, and no longer against the model's
+    reference alternative. Where choice sets vary, the default is the most
+    chosen of the alternatives available in every case. The new argument
+    `base` (also in `iia_tests()`) names another.
+  - 0.1.0's choices are `fp_tests(m, vcov = "joint", gmm = "two-step",
+    base = <the reference alternative>)`. Its two-step values can differ
+    slightly from 0.1.0's, which did not always reach the minimum (next
+    item).
+* The GMM estimators of `fp_tests()` reach the minimum of their objective or
+  say they did not. In 0.1.0 the two-step and iterated estimators stopped
+  after 20 Gauss-Newton steps without step control, short of the minimum in
+  some data sets and without a warning. They now take damped Newton steps on
+  the objective's exact Hessian, `details$gmm_converged` reports whether the
+  minimum was reached, and a warning says when it was not. `maxit`
+  (iterated estimator) defaults to 200, and the iterated estimator counts as
+  settled when the distance left to its fixed point, judged from the rate at
+  which its updates contract, is small, measured in standard errors of the
+  MLE. The help of `fp_tests()` gives the two-step statistic's over-rejection
+  and the iterated estimator's failures to settle.
+* `hausman_mcfadden(vcov = "fitted")`: Vijverberg's (2011) form of the test,
+  with both covariances evaluated at the full-model estimate; positive
+  semi-definite by construction. It is not in the battery of `iia_tests()`:
+  with case-specific covariates only it can be far from its chi-square
+  reference, and its help gives figures. Use `boot_pvalue()` to calibrate it.
+* The battery's Fok-Paap rows are now Q1 in both forms, "(Q1, difference)"
+  and "(Q1, joint)", and "(Q2, cue)", so the battery has one row more than in
+  0.1.0, and its components' notes are printed with it.
+* `hausman_mcfadden()` decides which directions of the contrast have no
+  variance after whitening it by the full fit's covariance, as `fp_tests()`
+  does. 0.1.0 scaled it by the standard deviations alone, so the directions
+  dropped, and with them the degrees of freedom, could depend on a
+  covariate's units or centering.
+* On a fit with diverging coefficients (separation), `hausman_mcfadden()`
+  leaves the diverging directions out of its comparisons, with its degrees
+  of freedom reduced, as Q1 of `fp_tests()` already did. It also leaves out
+  the directions along which only the restricted fit diverges, which can
+  happen once the cases that chose the dropped alternative are removed, and
+  a warning names them. 0.1.0 compared the two fits through these directions
+  unless its rule for directions without variance happened to drop them, so
+  the statistic depended on where the optimizers stopped. The attribute
+  `hm_left_out` and the printed table, also that of `iia_tests()`, say which
+  directions were left out.
+* `small_hsiao()` splits the cases at random, as Small and Hsiao (1985) do,
+  and with alternative-specific coefficients draws the split again until
+  every alternative is chosen in both halves. 0.1.0 stratified the split by
+  the chosen alternative, which fixes each half's choice shares, makes the
+  halves' estimates of the alternative-specific constants move together, and
+  shrinks the statistic by about one degree of freedom for each constant: on
+  Fok and Paap's (2025) first design the stratified split rejected 1.3 to 1.9
+  percent of the time at the 5 percent level, and the random split 5.1 to
+  6.5 percent (Fok and Paap report 5 to 7). Results under a given `seed`
+  differ from 0.1.0's.
+* `small_hsiao()` draws the split again while a half-sample fit has
+  diverging coefficients that the full fit does not have (quasi-separation:
+  a half that gets none of the cases of a rare alternative with some value
+  of a binary covariate), since the statistic of such a split reflects the
+  separation rather than IIA; a new column `draws` counts the splits drawn.
+  Once 100 draws in a row have separated, as when an alternative is chosen
+  by a single case with some value of a binary covariate, a split that
+  separates is not drawn again and the statistics that use the diverging
+  equations are `NA`, with a warning. 0.1.0 reported such splits, marked
+  `separated`.
+* On a fit whose covariance is clustered, Q2 of `fp_tests()` uses the
+  covariance of the cluster sums of the moments, as Q1's joint form and the
+  joint Hausman-McFadden test already did. Q2 then cannot exceed the number
+  of clusters: it is `NA`, with a warning, where the cluster sums do not span
+  the moments, and a note gives the smallest p-value it can reach.
+* The tests of IIA use the fit's cluster only where its covariance does
+  (`se = "cluster"`, or `"bootstrap"` with cluster blocks). In 0.1.0 the
+  joint forms used it also on a fit with `se = "robust"`, for which the fit
+  had said the cluster was ignored.
+* Tests on a cluster-robust covariance with too few clusters are not
+  computed. Q1's joint form and the joint Hausman-McFadden test are `NA`,
+  with a warning, when the statistic has as many dimensions as there are
+  clusters or more; 0.1.0 computed them on a generalized inverse with
+  reduced degrees of freedom, without a warning. The Wald forms of
+  `term_test()`, `combine_test()` and `rank_test()` were already `NA` there;
+  their warning now gives the reason. Just above that number of clusters the
+  Wald-type cluster-robust tests still reject too often, while the clustered
+  Q2 is conservative; the help pages give figures.
+* `fp_tests()` names the pair of alternatives without cases when it cannot
+  compute the pairwise tests, and checks `maxit` and `base`.
+
+## Documentation
+
+* The help of `mnl()` and the applications vignette no longer say that
+  `firth = TRUE` shrinks the fitted probabilities towards equal
+  probabilities. The penalty pulls towards the coefficients with the largest
+  information, which need not give equal probabilities. As before, the
+  penalized fitted probabilities no longer average to the observed shares
+  (Puhr et al. 2017).
+
 # polychoice 0.1.0
 
 Initial CRAN release. Features:

@@ -1977,6 +1977,12 @@ formula.
 
 ## 5. IIA tests: definitions fixed in advance
 
+As of version 0.1.1 the tests of Fok and Paap, the Hausman-McFadden test on a
+separated fit and the split of the Small-Hsiao test differ from the definitions
+in this section. `NEWS.md` lists the changes, and the help pages of
+`fp_tests()`, `hausman_mcfadden()`, `small_hsiao()` and `iia_tests()` give the
+current definitions.
+
 Hausman-McFadden. Restricted sample: cases with y != d (alternative d
 dropped), restricted MNL with the same base (or, when d is the base, base c =
 the first remaining level; the full model is re-expressed with base c by the

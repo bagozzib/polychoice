@@ -1,17 +1,29 @@
-## First submission notes
+## Resubmission
 
-This is the first submission of `polychoice` (0.1.0).
+This is a resubmission of `polychoice`, first submitted as 0.1.0 on
+2026-11-17. Thank you for the review. The two requested changes to the
+DESCRIPTION are made:
+
+* The acronym in the title, IIA, is now explained in the Description text
+  ("the independence of irrelevant alternatives (IIA)"), and so is GMM
+  ("generalized method of moments (GMM)").
+* Every reference in the Description now has the form authors (year)
+  <doi:...>, with the year in parentheses.
+
+The version is now 0.1.1. While the first submission waited, the tests of
+the independence of irrelevant alternatives were revised (NEWS.md), and the
+resubmission carries those changes with the requested ones.
 
 ## Test environments
 
 * local Windows 11, R 4.6.1: R CMD check --as-cran, 0 errors, 0 warnings,
   3 notes (the one below, and two that are properties of the local machine:
   pandoc and the 'V8' package are not installed).
-* win-builder R-devel (2026-11-16 r90914 ucrt): 1 note (below); installation
+* win-builder R-devel: [FILL: on the 0.1.1 tarball]; installation
   49 s, check 275 s (examples 26 s, tests 99 s).
-* win-builder R-release (R 4.6.2): 1 note (below); installation 49 s, check
+* win-builder R-release: [FILL: on the 0.1.1 tarball]; installation 49 s, check
   239 s (examples 27 s, tests 100 s).
-* GitHub Actions (r-lib/actions): ubuntu-latest (R release, devel,
+* [FILL: rerun on 0.1.1] GitHub Actions (r-lib/actions): ubuntu-latest (R release, devel,
   oldrel-1), macOS-latest (release), windows-latest (release), all passing
   with the full test suite (NOT_CRAN = "true").
 * clang-ASAN and clang-UBSAN (the R-hub containers, on GitHub Actions) on

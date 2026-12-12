@@ -61,6 +61,18 @@
   if (length(what)) warning("The fit's information matrix is singular, and the coefficients of ", paste(what, collapse = ", "), " involve parameters the data do not identify ",
                             "(see the fit's warnings), so ", if (length(what) > 1L) "their" else "its", " Wald statistic is NA.", call. = FALSE)
 }
+## the few-clusters rule for the Wald forms (DESIGN.md Phase 5, item 7): the
+## number of clusters behind a cluster-robust covariance of the fit, or NULL
+.pc_wald_clusters <- function(object) {
+  if (!identical(object$se, "cluster")) return(NULL)
+  cl <- .pc_obs(object$design)$cluster
+  if (is.null(cl)) NULL else length(unique(cl))
+}
+.pc_wald_few_warning <- function(what, d, G) {
+  if (length(what)) warning("The Wald ", if (length(what) > 1L) "statistics" else "statistic", " of ", paste0(what, " (", d, " restrictions)", collapse = ", "),
+                            if (length(what) > 1L) " are" else " is", " not computed (NA): the fit's covariance is cluster-robust with ", G,
+                            " clusters, and a test of d restrictions needs at least d + 1 clusters (a cluster covariance from G clusters has rank at most G - 1).", call. = FALSE)
+}
 .pc_wald_na_warning <- function(what) {
   if (length(what)) warning("The covariance of the coefficients of ", paste(what, collapse = ", "), " is singular (a coefficient at a boundary, such as a ",
                             "separated level; see the fit's warnings), so ", if (length(what) > 1L) "their" else "its", " Wald statistic is NA; type = \"lr\" refits instead.", call. = FALSE)
@@ -138,7 +150,8 @@ combine_test <- function(object, alternatives = NULL, type = c("wald", "lr")) {
   ## separation the fits' values are where the optimizer stopped
   sup_full <- if (type == "lr" && !firth) .pc_sup_loglik(D, object$theta, object$loglik) else NULL
   sup_used <- !is.null(sup_full) && sup_full$type %in% c("complete", "quasi-complete")
-  unid <- character(0)
+  unid <- character(0); few <- character(0)
+  G_cl <- .pc_wald_clusters(object)
   rows <- lapply(pairs, function(pr) {
     j <- match(pr[1L], D$levels); k <- match(pr[2L], D$levels)
     ## the restriction: equal non-constant coefficients of j and k (zero when one is the base)
@@ -155,6 +168,7 @@ combine_test <- function(object, alternatives = NULL, type = c("wald", "lr")) {
       Vd <- Rm %*% object$vcov_internal %*% t(Rm)
       stat <- .pc_wald(delta, Vd)
       if (!.pc_wald_identified(object, Rm)) { stat <- NA_real_; unid <<- c(unid, paste(pr, collapse = " & ")) }
+      else if (.pc_few_clusters(nrow(Rm), G_cl)) { stat <- NA_real_; few <<- c(few, paste(pr, collapse = " & ")) }
     } else {
       ## pooled fit: merge k into j
       Dp <- D
@@ -183,7 +197,7 @@ combine_test <- function(object, alternatives = NULL, type = c("wald", "lr")) {
                p.value = stats::pchisq(max(stat, 0), length(cols), lower.tail = FALSE), stringsAsFactors = FALSE)
   })
   out <- do.call(rbind, rows); rownames(out) <- NULL
-  if (type == "wald") { .pc_wald_unid_warning(unid); .pc_wald_na_warning(setdiff(out$pair[is.na(out$statistic)], unid)) }
+  if (type == "wald") { .pc_wald_unid_warning(unid); .pc_wald_few_warning(few, out$df[match(few, out$pair)], G_cl); .pc_wald_na_warning(setdiff(out$pair[is.na(out$statistic)], c(unid, few))) }
   attr(out, "method") <- paste0("Test of combining alternatives (", if (type == "wald") "Wald" else if (firth) paste0("penalized likelihood ratio, ", .pc_penalty_label(object)) else "likelihood ratio, Cramer-Ridder", ")",
                                 if (sup_used) .pc_sup_note else "")
   class(out) <- c("iia_test", "data.frame")
@@ -266,7 +280,8 @@ term_test <- function(object, type = c("wald", "lr")) {
   ## an alternative whose probability vanishes at the supremum contributes no
   ## coefficients to it (.pc_absent_alts; local review 2026-11-06, finding 10)
   absent <- if (type == "lr" && !.pc_penalized(object)) .pc_absent_alts(D) else integer(0)
-  unid <- character(0)
+  unid <- character(0); few <- character(0)
+  G_cl <- .pc_wald_clusters(object)
   rows <- lapply(items, function(it) {
     idx <- if (it$part == "x") as.vector(D$idx$beta[it$cols, , drop = FALSE]) else match(it$cols, names(object$theta))
     if (type == "wald") {
@@ -275,6 +290,7 @@ term_test <- function(object, type = c("wald", "lr")) {
       stat <- .pc_wald(th, V)
       Ri <- matrix(0, length(idx), length(object$theta)); Ri[cbind(seq_along(idx), idx)] <- 1
       if (!.pc_wald_identified(object, Ri)) { stat <- NA_real_; unid <<- c(unid, it$term) }
+      else if (.pc_few_clusters(length(idx), G_cl)) { stat <- NA_real_; few <<- c(few, it$term) }
     } else if (.pc_penalized(object)) {
       ## penalized likelihood ratio: the term's coefficients set to zero in the
       ## full model's penalized log-likelihood (Heinze and Schemper 2001)
@@ -295,7 +311,7 @@ term_test <- function(object, type = c("wald", "lr")) {
     data.frame(term = it$term, statistic = stat, df = dfi, p.value = stats::pchisq(max(stat, 0), dfi, lower.tail = FALSE), stringsAsFactors = FALSE)
   })
   out <- do.call(rbind, rows); rownames(out) <- NULL
-  if (type == "wald") { .pc_wald_unid_warning(unid); .pc_wald_na_warning(setdiff(out$term[is.na(out$statistic)], unid)) }
+  if (type == "wald") { .pc_wald_unid_warning(unid); .pc_wald_few_warning(few, out$df[match(few, out$term)], G_cl); .pc_wald_na_warning(setdiff(out$term[is.na(out$statistic)], c(unid, few))) }
   attr(out, "method") <- paste0("Joint tests of each term across equations (", if (type == "wald") "Wald" else if (.pc_penalized(object)) paste0("penalized likelihood ratio, ", .pc_penalty_label(object)) else "likelihood ratio", ")",
                                 if (sup_used) .pc_sup_note else "",
                                 if (length(absent)) paste0("; never chosen, its probability zero at the suprema and its coefficients not counted in df: ", paste(D$levels[absent], collapse = ", ")) else "")

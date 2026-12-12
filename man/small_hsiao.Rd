@@ -23,13 +23,16 @@ is restored afterwards.}
 \value{
 A data frame of class \code{"iia_test"} with one row per split and
 dropped alternative: \code{split}, \code{alternative}, \code{statistic}, \code{df}, \code{p.value},
-and \code{separated} (a fit behind that row has diverging coefficients in an
-equation the statistic uses: the quasi-separation of a half-sample that a
-rare alternative with binary covariates invites, after which the statistic
-may reflect the separation rather than IIA; a divergence confined to the
-dropped alternative's own equation does not mark the row);
-with \code{splits > 1} the attribute \code{"summary"} holds per alternative the
-median statistic over the splits, \code{median_p} (the chi-square p-value of
+\code{separated} (a fit behind that row has diverging coefficients in an
+equation the statistic uses: the full fit's divergence, which the halves
+share, or the restricted fit's, after which the statistic may reflect the
+separation rather than IIA; or no split without a further separated half
+was found, and the statistic is \code{NA}; a divergence confined to the
+dropped alternative's own equation does not mark the row), and \code{draws}
+(the number of random splits drawn for that split);
+with \code{splits > 1} the attribute \code{"summary"} holds per alternative, over
+the splits with a statistic, the
+median statistic, \code{median_p} (the chi-square p-value of
 that median, as \code{\link[=iia_tests]{iia_tests()}} reports it; descriptive, since the median of
 split statistics is not chi-square, and with an even number of splits not
 the median of the split p-values), the share of splits rejecting at
@@ -51,22 +54,43 @@ model on both halves (as in some earlier implementations) is twice a
 chi-square and rejects far too often.
 }
 \details{
-The split is stratified by chosen alternative. Results can depend heavily on
+The cases are split at random, as in Small and Hsiao (1985), whose result
+needs the two halves to be independent samples; with alternative-specific
+coefficients the split is drawn again until every alternative is chosen in
+both halves. A split stratified by the chosen alternative would fix each
+half's choice shares, so that the halves' estimates of the
+alternative-specific constants move together and the statistic falls short
+of its chi-square reference, by about one degree of freedom for each
+constant.
+
+A half-sample fit whose coefficients diverge where the full fit's do not
+(quasi-separation: a half that gets none of the cases of a rare alternative
+with some value of a binary covariate) gives a statistic that reflects the
+separation rather than IIA, so the split is drawn again until neither half
+separates beyond the full fit; \code{draws} counts the splits drawn. A
+divergence that the full fit has too is common to every fit and is kept.
+Once 100 draws in a row have separated, as when an alternative is chosen by
+a single case with some value of a binary covariate, so that one half
+always lacks it, a split that separates is not drawn again and the
+statistics that use the diverging equations are \code{NA}, with a warning.
+
+Results can depend heavily on
 the random split: one split may give a large statistic that the next does
 not. The test is one split chosen before the data are seen: fix \code{seed} in
-advance (\code{small_hsiao(m, seed = )}) and report that split. In the package's
-size study one split held its level (rejection 0.040 to 0.047 at 0.05),
-while the median over ten splits rejected in none of 300 samples, so the
-median is not a test at its level. \code{splits > 1} repeats the statistic on
+advance (\code{small_hsiao(m, seed = )}) and report that split. A seed chosen
+after seeing a result is not a test. In the package's size study on Fok
+and Paap's (2025) first design, one split rejected a correct model 5.1 to
+6.5 percent of the time at the 5 percent level (10,000 samples at each of
+400 to 10,000 cases), and on samples simulated from the multinomial logit
+fitted to \code{pa2006}, 4.7 to 6.0 percent. The median over
+several splits is not a test at its level: under IIA the median of ten
+p-values is rarely below 0.05 (in the same studies the median rejected at
+most 0.02 percent of the time). \code{splits > 1} repeats the statistic on
 independent splits and reports every one together with the median and the
 share of splits rejecting at the 5 percent level, a description of how much
 the statistic varies (Long and Freese 2014 recommend inspecting this
 variability; \code{\link[=iia_tests]{iia_tests()}} reports the median over ten splits);
-\code{\link[=boot_pvalue]{boot_pvalue()}} can calibrate the median. When the pre-specified split's
-half-sample fits are separated (\code{separated}), its statistic reflects the
-separation rather than IIA: report the row as uninformative, or calibrate
-it with \code{boot_pvalue(m, small_hsiao, seed = )} and the same seed. A seed
-chosen after seeing a result is not a test. Dropping the base alternative is
+\code{\link[=boot_pvalue]{boot_pvalue()}} can calibrate the median. Dropping the base alternative is
 handled by re-basing, as in \code{\link[=hausman_mcfadden]{hausman_mcfadden()}}. The test is not
 frequency-weight exact: the halves are balanced in cases, not in weight. The
 cases are taken as independent: a fit's \code{cluster} does not enter the
@@ -80,6 +104,10 @@ small_hsiao(m, seed = 1)
 small_hsiao(m, drop = "c", splits = 5, seed = 1)
 }
 \references{
+Fok, D. and Paap, R. (2025). New misspecification tests for multinomial
+logit models. \emph{Journal of Choice Modelling}, 54, 100531.
+\doi{10.1016/j.jocm.2024.100531}
+
 Long, J.S. and Freese, J. (2014). \emph{Regression Models for Categorical
 Dependent Variables Using Stata}, 3rd ed. College Station, TX: Stata Press.
 

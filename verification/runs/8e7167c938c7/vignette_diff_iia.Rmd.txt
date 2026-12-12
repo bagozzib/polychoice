@@ -1,0 +1,288 @@
+48c48,54
+< exactly, so every alternative can be dropped.
+---
+> exactly, so every alternative can be dropped. A third form, Vijverberg's
+> (2011) `vcov = "fitted"`, evaluates both covariances at the full-model
+> estimate. It is not in the battery: with case-specific covariates only, as
+> here, it can be far from its chi-square reference. Dropping abstention it
+> gives 367.5 on 16 degrees of freedom, and in samples simulated from the
+> fitted model, where IIA holds, it rejected 64 percent of the time at the 5
+> percent level (`?hausman_mcfadden`).
+59c65
+< #> Note: psd = FALSE: the covariance difference is not positive semi-definite. A negative statistic is no evidence against IIA (p-value 1); a positive one is unreliable (the difference form over-rejects); use vcov = "joint".
+---
+> #> Note: psd = FALSE: the covariance difference is not positive semi-definite. A negative statistic gets p-value 1 (Hausman and McFadden's convention), though violations of IIA can also give negative values; a positive one is unreliable (the difference form over-rejects). Use vcov = "joint".
+82,123c88,129
+< #> Small-Hsiao test of IIA (stratified half-split, sqrt(1/2) weighting) 
+< #>  split      alternative statistic df  p.value separated
+< #>      1          abstain    61.525 16 2.89e-07      TRUE
+< #>      1         democrat    59.897 16 5.45e-07      TRUE
+< #>      1 republican_other    59.622 16 6.06e-07      TRUE
+< #>      1      nonresponse    19.684 16   0.2348     FALSE
+< #>      2          abstain    27.239 16   0.0389     FALSE
+< #>      2         democrat    18.066 16   0.3200     FALSE
+< #>      2 republican_other    18.881 16   0.2749     FALSE
+< #>      2      nonresponse    28.923 16   0.0245     FALSE
+< #>      3          abstain     9.334 16   0.8990     FALSE
+< #>      3         democrat    12.213 16   0.7292     FALSE
+< #>      3 republican_other     5.763 16   0.9905     FALSE
+< #>      3      nonresponse    10.432 16   0.8431     FALSE
+< #>      4          abstain    52.419 16 9.37e-06      TRUE
+< #>      4         democrat    51.690 16 1.23e-05      TRUE
+< #>      4 republican_other    56.511 16 2.00e-06      TRUE
+< #>      4      nonresponse    14.950 16   0.5283     FALSE
+< #>      5          abstain    52.492 16 9.12e-06      TRUE
+< #>      5         democrat    52.499 16 9.10e-06      TRUE
+< #>      5 republican_other    52.305 16 9.78e-06      TRUE
+< #>      5      nonresponse     7.147 16   0.9703     FALSE
+< #>      6          abstain    18.735 16   0.2826      TRUE
+< #>      6         democrat    20.176 16   0.2124      TRUE
+< #>      6 republican_other    19.087 16   0.2642      TRUE
+< #>      6      nonresponse    11.524 16   0.7760     FALSE
+< #>      7          abstain    12.771 16   0.6894     FALSE
+< #>      7         democrat    18.122 16   0.3168     FALSE
+< #>      7 republican_other    13.246 16   0.6547     FALSE
+< #>      7      nonresponse    11.352 16   0.7872     FALSE
+< #>      8          abstain    14.254 16   0.5798     FALSE
+< #>      8         democrat    11.058 16   0.8059     FALSE
+< #>      8 republican_other    12.012 16   0.7432     FALSE
+< #>      8      nonresponse    16.070 16   0.4481     FALSE
+< #>      9          abstain     9.231 16   0.9036     FALSE
+< #>      9         democrat    17.040 16   0.3830     FALSE
+< #>      9 republican_other    15.078 16   0.5189     FALSE
+< #>      9      nonresponse    13.059 16   0.6684     FALSE
+< #>     10          abstain    62.620 16 1.88e-07      TRUE
+< #>     10         democrat    62.588 16 1.91e-07      TRUE
+< #>     10 republican_other    57.798 16 1.22e-06      TRUE
+< #>     10      nonresponse    25.730 16   0.0579     FALSE
+---
+> #> Small-Hsiao test of IIA (random half-split, sqrt(1/2) weighting) 
+> #>  split      alternative statistic df p.value separated draws
+> #>      1          abstain    23.118 16  0.1106     FALSE     1
+> #>      1         democrat    18.198 16  0.3124     FALSE     1
+> #>      1 republican_other    15.771 16  0.4690     FALSE     1
+> #>      1      nonresponse    15.858 16  0.4629     FALSE     1
+> #>      2          abstain    11.948 16  0.7476     FALSE     2
+> #>      2         democrat    14.167 16  0.5862     FALSE     2
+> #>      2 republican_other    23.301 16  0.1059     FALSE     2
+> #>      2      nonresponse    18.257 16  0.3091     FALSE     2
+> #>      3          abstain    22.396 16  0.1309     FALSE     6
+> #>      3         democrat    27.129 16  0.0401     FALSE     6
+> #>      3 republican_other    12.064 16  0.7396     FALSE     6
+> #>      3      nonresponse    23.017 16  0.1133     FALSE     6
+> #>      4          abstain    18.176 16  0.3137     FALSE     3
+> #>      4         democrat    23.616 16  0.0982     FALSE     3
+> #>      4 republican_other    28.965 16  0.0242     FALSE     3
+> #>      4      nonresponse    24.534 16  0.0785     FALSE     3
+> #>      5          abstain    18.561 16  0.2921     FALSE     1
+> #>      5         democrat    15.993 16  0.4534     FALSE     1
+> #>      5 republican_other    21.275 16  0.1682     FALSE     1
+> #>      5      nonresponse    26.172 16  0.0517     FALSE     1
+> #>      6          abstain    24.241 16  0.0844     FALSE     1
+> #>      6         democrat    18.965 16  0.2705     FALSE     1
+> #>      6 republican_other    20.655 16  0.1922     FALSE     1
+> #>      6      nonresponse    27.829 16  0.0331     FALSE     1
+> #>      7          abstain    19.894 16  0.2250     FALSE     5
+> #>      7         democrat    18.976 16  0.2699     FALSE     5
+> #>      7 republican_other    11.301 16  0.7906     FALSE     5
+> #>      7      nonresponse    17.808 16  0.3352     FALSE     5
+> #>      8          abstain    15.766 16  0.4694     FALSE     1
+> #>      8         democrat    11.630 16  0.7690     FALSE     1
+> #>      8 republican_other    18.628 16  0.2884     FALSE     1
+> #>      8      nonresponse    23.167 16  0.1094     FALSE     1
+> #>      9          abstain     5.297 16  0.9941     FALSE     1
+> #>      9         democrat     7.147 16  0.9703     FALSE     1
+> #>      9 republican_other     8.286 16  0.9399     FALSE     1
+> #>      9      nonresponse     8.571 16  0.9300     FALSE     1
+> #>     10          abstain    20.459 16  0.2002     FALSE     1
+> #>     10         democrat    12.252 16  0.7264     FALSE     1
+> #>     10 republican_other    19.470 16  0.2450     FALSE     1
+> #>     10      nonresponse    25.900 16  0.0555     FALSE     1
+127,131c133,136
+< #>           abstain           22.987 16    0.114             0.5             0.5
+< #>          democrat           19.149 16    0.261             0.4             0.5
+< #>  republican_other           18.984 16    0.269             0.4             0.5
+< #>       nonresponse           14.004 16    0.598             0.1             0.0
+< #> separated = TRUE: a fit behind that row has diverging coefficients (quasi-separation in a half-sample); its statistic may reflect the separation rather than IIA.
+---
+> #>           abstain           19.228 16    0.257             0.0               0
+> #>          democrat           17.096 16    0.379             0.1               0
+> #>  republican_other           19.049 16    0.266             0.1               0
+> #>       nonresponse           23.092 16    0.111             0.1               0
+166,168c171,172
+< the same random stream (they are stratified on each replicate's simulated
+< outcome; slow: ten splits refit the model thirty times per replicate, so this
+< is not run here).
+---
+> the same random stream (slow: ten splits refit the model thirty times per
+> replicate, so this is not run here).
+185,197c189,205
+< stacked pairwise scores. \(Q_2\) is computed in the two-step form by default
+< (`gmm = "iterated"` and the projected C-statistic form are available); with
+< the pairs that involve the base alternative only and case-specific covariates
+< alone there is no overidentification and only \(Q_1\) is reported. Under
+< the multinomial logit the composite-likelihood estimator is nearly as
+< efficient as the maximum-likelihood one, so the difference of their two
+< separately estimated covariance matrices, which Fok and Paap's \(Q_1\) uses,
+< is a small difference of noisy matrices and is indefinite in nearly every
+< sample (the package's simulations found 44 percent of these statistics
+< negative). `fp_tests()` therefore estimates the covariance of the contrast
+< directly from the two estimators' stacked influence functions by default,
+< as the joint Hausman-McFadden form does; `vcov = "difference"` gives Fok and
+< Paap's formula.
+---
+> stacked pairwise scores. By default `fp_tests()` computes both so that Fok
+> and Paap's published statistics are reproduced: \(Q_1\) with the difference
+> of the two estimators' separately estimated covariance matrices (their eq.
+> 18), and \(Q_2\) by the continuously updated GMM estimator, which gives the
+> values of their Table 5 (their text describes an iterated estimator,
+> available as `gmm = "iterated"`). With the pairs that involve the base
+> alternative only and case-specific covariates alone there is no
+> overidentification, and only \(Q_1\) is reported. Fok and Paap find that the
+> composite-likelihood estimator loses little efficiency against the
+> maximum-likelihood one, so the covariance difference in \(Q_1\) is a small
+> difference of noisy matrices and is indefinite in most samples: in the
+> package's simulations of their first design, a quarter to nearly half of
+> these statistics were negative. They report that \(Q_1\) over-rejects (their
+> Table 3) and recommend the GMM test for applied work. `vcov = "joint"`
+> estimates the covariance of the contrast directly, from the two estimators'
+> stacked influence functions, as the joint Hausman-McFadden form does, and it
+> is positive semidefinite by construction.
+203,205c211,218
+< #>                                            test statistic df p.value  psd pairs
+< #>                 Fok-Paap CL Hausman (Q1, joint)    42.692 24 0.01078 TRUE   all
+< #>  Fok-Paap GMM overidentification (Q2, two-step)    49.820 24 0.00149   NA   all
+---
+> #>                                       test statistic df p.value   psd pairs
+> #>       Fok-Paap CL Hausman (Q1, difference)     0.641 24   1.000 FALSE   all
+> #>  Fok-Paap GMM overidentification (Q2, cue)    36.782 24   0.046    NA   all
+> #> psd = FALSE: the covariance difference was not positive semi-definite for that row. A negative statistic gets p-value 1 (the convention of Hausman and McFadden and of Fok and Paap); a positive one from a variance-difference form is unreliable (see the test's help).
+> fp_tests(m, vcov = "joint", tests = "cl")
+> #> Fok-Paap (2025) misspecification tests, all pairs 
+> #>                             test statistic df p.value  psd pairs
+> #>  Fok-Paap CL Hausman (Q1, joint)    42.692 24  0.0108 TRUE   all
+207a221,225
+> Here Fok and Paap's covariance difference is not positive semidefinite
+> (`psd = FALSE`), and \(Q_1\) in their form, 0.64 on 24 degrees of freedom,
+> does not reject. \(Q_2\), the test they recommend, rejects narrowly (p =
+> 0.046), and \(Q_1\) in the package's joint form rejects (p = 0.011).
+> 
+218,232c236,251
+< #>                                            test      alternative statistic df
+< #>                   Hausman-McFadden (difference)          abstain    -1.027 16
+< #>                   Hausman-McFadden (difference)         democrat     1.586 16
+< #>                   Hausman-McFadden (difference) republican_other   -56.438 16
+< #>                   Hausman-McFadden (difference)      nonresponse    -1.394 16
+< #>                        Hausman-McFadden (joint)          abstain    26.165 16
+< #>                        Hausman-McFadden (joint)         democrat    14.386 16
+< #>                        Hausman-McFadden (joint) republican_other    11.353 16
+< #>                        Hausman-McFadden (joint)      nonresponse    11.398 16
+< #>                Small-Hsiao (median over splits)          abstain    22.987 16
+< #>                Small-Hsiao (median over splits)         democrat    19.149 16
+< #>                Small-Hsiao (median over splits) republican_other    18.984 16
+< #>                Small-Hsiao (median over splits)      nonresponse    14.004 16
+< #>                 Fok-Paap CL Hausman (Q1, joint)                     42.692 24
+< #>  Fok-Paap GMM overidentification (Q2, two-step)                     49.820 24
+---
+> #>                                       test      alternative statistic df
+> #>              Hausman-McFadden (difference)          abstain    -1.027 16
+> #>              Hausman-McFadden (difference)         democrat     1.586 16
+> #>              Hausman-McFadden (difference) republican_other   -56.438 16
+> #>              Hausman-McFadden (difference)      nonresponse    -1.394 16
+> #>                   Hausman-McFadden (joint)          abstain    26.165 16
+> #>                   Hausman-McFadden (joint)         democrat    14.386 16
+> #>                   Hausman-McFadden (joint) republican_other    11.353 16
+> #>                   Hausman-McFadden (joint)      nonresponse    11.398 16
+> #>           Small-Hsiao (median over splits)          abstain    19.228 16
+> #>           Small-Hsiao (median over splits)         democrat    17.096 16
+> #>           Small-Hsiao (median over splits) republican_other    19.049 16
+> #>           Small-Hsiao (median over splits)      nonresponse    23.092 16
+> #>       Fok-Paap CL Hausman (Q1, difference)                      0.641 24
+> #>            Fok-Paap CL Hausman (Q1, joint)                     42.692 24
+> #>  Fok-Paap GMM overidentification (Q2, cue)                     36.782 24
+234,250c253,269
+< #>  1.00000 FALSE              NA
+< #>  1.00000 FALSE              NA
+< #>  1.00000 FALSE              NA
+< #>  1.00000 FALSE              NA
+< #>  0.05174  TRUE              NA
+< #>  0.57001  TRUE              NA
+< #>  0.78718  TRUE              NA
+< #>  0.78430  TRUE              NA
+< #>  0.11408    NA             0.5
+< #>  0.26101    NA             0.5
+< #>  0.26950    NA             0.5
+< #>  0.59838    NA             0.0
+< #>  0.01078  TRUE              NA
+< #>  0.00149    NA              NA
+< #> psd = FALSE: the covariance difference was not positive semi-definite for that row. A negative statistic is no evidence against the model (p-value 1); a positive one from a variance-difference form is unreliable (see the test's help).
+< #> share_separated > 0: some Small-Hsiao splits had diverging half-sample fits; see small_hsiao(..., splits = ) for the split-level rows.
+< #> Small-Hsiao (median over splits): descriptive, not a test at its level (it rejected in none of 300 samples in the package's size study); for the test, run one split with its seed fixed in advance (small_hsiao(m, seed = ), or iia_tests(m, splits = 1, seed = )).
+---
+> #>   1.0000 FALSE              NA
+> #>   1.0000 FALSE              NA
+> #>   1.0000 FALSE              NA
+> #>   1.0000 FALSE              NA
+> #>   0.0517  TRUE              NA
+> #>   0.5700  TRUE              NA
+> #>   0.7872  TRUE              NA
+> #>   0.7843  TRUE              NA
+> #>   0.2570    NA               0
+> #>   0.3794    NA               0
+> #>   0.2661    NA               0
+> #>   0.1113    NA               0
+> #>   1.0000 FALSE              NA
+> #>   0.0108  TRUE              NA
+> #>   0.0460    NA              NA
+> #> Note: psd = FALSE: the covariance difference is not positive semi-definite. A negative statistic gets p-value 1 (the convention of Hausman and McFadden and of Fok and Paap), though violations of IIA can also give negative values; a positive one is unreliable (the difference forms over-reject). 
+> #> Small-Hsiao (median over splits): descriptive, not a test at its level (under IIA the median of ten p-values is rarely below 0.05); for the test, run one split with its seed fixed in advance (small_hsiao(m, seed = ), or iia_tests(m, splits = 1, seed = )).
+254,255c273,276
+< not reject at the 5 percent level (the abstention row only narrowly), and
+< both Fok-Paap tests do. The Small-Hsiao medians are descriptive (the note
+---
+> not reject at the 5 percent level (the abstention row only narrowly). Of the
+> Fok-Paap rows, \(Q_2\) rejects narrowly and \(Q_1\) in the package's joint
+> form rejects; \(Q_1\) in Fok and Paap's form does not reject, and its
+> covariance difference is not positive semidefinite. The Small-Hsiao medians are descriptive (the note
+320c341
+< tests, the rows of the battery that reject:
+---
+> rows of the battery that reject, \(Q_1\) in its joint form and \(Q_2\):
+325c346
+< bf <- boot_pvalue(m, fp_tests, B = 399)
+---
+> bf <- boot_pvalue(m, fp_tests, B = 399, vcov = "joint")
+327,330c348,351
+< #> Fok-Paap (2025) misspecification tests, all pairs -- parametric bootstrap, 399 replicates, 47 with a warning in the refit (attribute "flag_reasons"), up to 47 with an NA statistic left out of a row (attribute "n_na") 
+< #>                                            test statistic df p.value  psd pairs
+< #>                 Fok-Paap CL Hausman (Q1, joint)    42.692 24 0.01078 TRUE   all
+< #>  Fok-Paap GMM overidentification (Q2, two-step)    49.820 24 0.00149   NA   all
+---
+> #> Fok-Paap (2025) misspecification tests, all pairs -- parametric bootstrap, 399 replicates, 47 with a warning in the refit (attribute "flag_reasons"), up to 60 with an NA statistic left out of a row (attribute "n_na") 
+> #>                                       test statistic df p.value  psd pairs
+> #>            Fok-Paap CL Hausman (Q1, joint)    42.692 24  0.0108 TRUE   all
+> #>  Fok-Paap GMM overidentification (Q2, cue)    36.782 24  0.0460   NA   all
+333c354
+< #>  0.0170
+---
+> #>  0.0206
+338c359
+< #> [1] 0.008498584 0.016997167
+---
+> #> [1] 0.008498584 0.020588235
+341,342c362,363
+< Calibrated, both Fok-Paap tests still reject. Two of the 399 replicate
+< statistics reach the observed \(Q_1\), so its `p.boot` is 0.0075. The 47
+---
+> Calibrated, both still reject. Two of the 399 replicate statistics reach the
+> observed \(Q_1\), so its `p.boot` is 0.0075. The 47
+349,351c370,374
+< Five of the other 352 replicate statistics reach the observed \(Q_2\), and
+< its `p.boot` is 0.017. The observed data do not separate, and over the
+< unflagged replicates the two p-values are 0.0085 and 0.017.
+---
+> In 13 more the continuously updated search did not converge from either
+> start, so \(Q_2\) is not computed there either. Six of the remaining 339
+> replicate statistics reach the observed \(Q_2\), and its `p.boot` is 0.021.
+> The observed data do not separate, and over the unflagged replicates the two
+> p-values are 0.0085 and 0.021.

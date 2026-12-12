@@ -1,0 +1,65 @@
+build 8e7167c938c7  git ba7c17184ba51ba9a7442f6b9d1a2a648c47ab8a  uncommitted changes: no  started 2026-12-03 17:16:41  R_LIBS=C:/Users/bagoz/AppData/Local/pc_chain12/tmp/tmp.6tyGCZOCw5/lib  pandoc 3.6.3
+  env PC_WORKERS=6
+  tests test-captive.R exit 0
+  tests test-derivatives.R exit 0
+  tests test-design.R exit 0
+  tests test-examples.R exit 0
+  tests test-families.R exit 0
+  tests test-firth.R exit 0
+  tests test-iia.R exit 0
+  tests test-localreview.R exit 0
+  tests test-methods.R exit 0
+  tests test-mi.R exit 0
+  tests test-mnp.R exit 0
+  tests test-oracles.R exit 0
+  tests test-panel.R exit 0
+  tests test-paths.R exit 0
+  tests test-phase4d.R exit 0
+  tests test-phase4e.R exit 0
+  tests test-phase4g.R exit 0
+  tests test-phase5.R exit 0
+  tests test-prior.R exit 0
+  tests test-published.R exit 0
+  tests test-re.R exit 0
+  tests test-review.R exit 0
+  tests test-review2.R exit 0
+  tests test-review3.R exit 0
+  tests test-review4.R exit 0
+  tests test-rologit.R exit 0
+  tests test-search.R exit 0
+  tests test-separation.R exit 0
+  tests test-spec.R exit 0
+  tests test-stress.R exit 0
+  tests test-suprema.R exit 0
+  tests: 1739 expectations, 0 failed, 0 warnings, 0 errors, 0 skipped
+  precomputed vignettes STALE (vignette_diff_*.txt)
+  R CMD build exit 0
+  R CMD check exit 0
+  q1_covariance_check.R exit 0  2026-12-03 18:00:42 -> 2026-12-03 18:01:48
+  size_check_iia.R exit 0  2026-12-03 18:01:48 -> 2026-12-03 18:04:51
+  hhat_null_pa2006.R exit 0  2026-12-03 18:04:51 -> 2026-12-03 18:15:55
+  sh_null_pa2006.R exit 0  2026-12-03 18:15:55 -> 2026-12-03 18:47:27
+  q2_gmm_forms_size.R exit 0  2026-12-03 18:47:27 -> 2026-12-03 19:07:19
+  cue_na_pa2006.R exit 0  2026-12-03 19:07:19 -> 2026-12-03 19:48:53
+  fewcluster_size.R exit 0  2026-12-03 19:48:53 -> 2026-12-03 19:52:21
+  finished 2026-12-03 19:52:21
+build 8e7167c938c7  git ba7c17184ba51ba9a7442f6b9d1a2a648c47ab8a  uncommitted changes: no  started 2026-12-03 19:53:17  R_LIBS=C:/Users/bagoz/AppData/Local/pc_chain12/tmp/tmp.bZixeSS0Ns/lib  pandoc 3.6.3
+  env PC_WORKERS=6
+  fp_design_size.R exit 0  2026-12-03 19:53:17 -> 2026-12-04 06:53:51
+  finished 2026-12-04 06:53:52
+build 8e7167c938c7  git ba7c17184ba51ba9a7442f6b9d1a2a648c47ab8a  uncommitted changes: no  started 2026-12-07 12:26:29  R_LIBS=C:/Users/bagoz/AppData/Local/pc_chain12/tmp/tmp.6tyGCZOCw5/lib  (the frozen copy of the 2026-12-03 run, fingerprint checked; scripts last run on 0.1.0)
+  remnl_adaptive_check.R exit 0  2026-12-07 12:26:29 -> 2026-12-07 12:29:12
+  table2_check.R exit 0  2026-12-07 12:29:12 -> 2026-12-07 12:29:51
+  jackknife_gate_mc.R exit 0  2026-12-07 12:29:51 -> 2026-12-07 16:47:48
+  jackknife_gate_holdout.R exit 0  2026-12-07 16:47:48 -> 2026-12-07 20:14:50
+  vuong_size_mc.R exit 0  2026-12-07 20:14:50 -> 2026-12-07 20:34:04
+  recovery_coverage_mc.R exit 0  2026-12-07 20:34:04 -> 2026-12-07 21:15:09
+  mnprobit_recovery_mc.R exit 0  2026-12-07 21:15:09 -> 2026-12-07 21:26:09
+  boot_lr_size_mc.R exit 0  2026-12-07 21:26:09 -> 2026-12-08 00:33:08
+  rologit_mc.R exit 0  2026-12-08 00:33:08 -> 2026-12-08 00:36:41
+  captivity_test_mc.R exit 0  2026-12-08 00:36:41 -> 2026-12-08 05:05:21
+  captivity_lr_pa2006_boot.R exit 0  2026-12-08 05:05:21 -> 2026-12-08 05:22:16
+  captive_mc.R exit 0  2026-12-08 05:22:16 -> 2026-12-08 07:54:35
+  firth_mc.R exit 0  2026-12-08 07:54:36 -> 2026-12-08 08:38:57
+  rologit_boot_size_mc.R exit 0  2026-12-08 08:38:57 -> 2026-12-08 09:13:13
+  finished 2026-12-08 09:13:13

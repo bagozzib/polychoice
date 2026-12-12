@@ -1,6 +1,6 @@
 ## Fok-Paap Q1: the covariance of theta_ML - theta_CL. Under the MNL the
 ## composite-likelihood estimator is nearly efficient, so the variance
-## difference V_CL - V_ML (F&P eq. 18) is a small difference of two separately
+## difference V_CL - V_ML (F&P eqs. 8-10 and 18) is a small difference of two separately
 ## estimated matrices. This check compares, over Q1_REPS replications of the
 ## IIA size-study design (J = 3, four case-specific covariates, n = 1000):
 ##   * the Monte Carlo covariance of theta_ML - theta_CL with the averages of
@@ -24,7 +24,7 @@ out <- lapply(seq_len(R), function(r) tryCatch({
   set.seed(5000 + r)
   d <- rmnl(n, beta = beta)
   m <- mnl(y ~ x1 + x2 + x3 + x4, data = d)
-  fj <- fp_tests(m, tests = "cl"); fd <- fp_tests(m, tests = "cl", vcov = "difference")
+  fj <- fp_tests(m, tests = "cl", vcov = "joint"); fd <- fp_tests(m, tests = "cl", vcov = "difference")
   det <- attr(fd, "details")
   D <- m$design; fn <- polychoice:::.pc_fns(D)
   V_ml <- polychoice:::.pc_strip_vcov(polychoice:::.pc_vcov(m$theta, fn, "analytic", NULL, m$scale, D$w))

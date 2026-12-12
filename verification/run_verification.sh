@@ -28,7 +28,8 @@
 # when rmarkdown cannot find pandoc.
 # Replication settings are environment variables (JK_REPS_NULL, JK_REPS_ALT,
 # JK_SEED_BASE, VUONG_REPS, COV_REPS_MNL, COV_REPS_IMNL, IFE_REPS, BLR_REPS,
-# BLR_B, Q1_REPS, MNP_REPS, RO_REPS, CT_REPS_SIZE, CT_REPS_POWER, CAP_REPS, FIRTH_REPS, FIRTH_WORKERS, RBS_REPS, RBS_B); the defaults are those the ledger reports.
+# BLR_B, Q1_REPS, MNP_REPS, RO_REPS, CT_REPS_SIZE, CT_REPS_POWER, CAP_REPS, FIRTH_REPS, FIRTH_WORKERS, RBS_REPS, RBS_B,
+# HHAT_REPS, Q2F_REPS, CUENA_REPS, FC_REPS, FP_REPS, PC_WORKERS); the defaults are those the ledger reports.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
@@ -38,7 +39,8 @@ for a in "$@"; do case "$a" in --tests) DO_TESTS=1 ;; --check) DO_CHECK=1 ;; *) 
 if [ $# -eq 0 ]; then
   DO_TESTS=1; DO_CHECK=1
   SCRIPTS=(remnl_adaptive_check.R table2_check.R size_check_iia.R q1_covariance_check.R jackknife_gate_mc.R jackknife_gate_holdout.R vuong_size_mc.R
-           recovery_coverage_mc.R mnprobit_recovery_mc.R boot_lr_size_mc.R rologit_mc.R captivity_test_mc.R captivity_lr_pa2006_boot.R captive_mc.R firth_mc.R rologit_boot_size_mc.R)
+           recovery_coverage_mc.R mnprobit_recovery_mc.R boot_lr_size_mc.R rologit_mc.R captivity_test_mc.R captivity_lr_pa2006_boot.R captive_mc.R firth_mc.R rologit_boot_size_mc.R
+           hhat_null_pa2006.R sh_null_pa2006.R q2_gmm_forms_size.R cue_na_pa2006.R fewcluster_size.R fp_design_size.R)
 fi
 WORK="$(mktemp -d)"; SRC="$WORK/polychoice"; mkdir -p "$SRC" "$WORK/lib"
 DIRTY="no"
@@ -65,7 +67,7 @@ fi
 PANDOC="$(Rscript -e 'cat(if (rmarkdown::pandoc_available()) as.character(rmarkdown::pandoc_version()) else "none")' 2>/dev/null)"
 STATUS="$OUT/status.txt"
 { echo "build $PC_BUILD  git $COMMIT  uncommitted changes: $DIRTY  started $(date '+%F %T')  R_LIBS=$R_LIBS  pandoc $PANDOC"
-  env | grep -E '^(JK_|VUONG_|COV_|IFE_|BLR_|Q1_|MNP_|RO_|CT_|CAP_|FIRTH_|RBS_)' | sed 's/^/  env /'; } >> "$STATUS"
+  env | grep -E '^(JK_|VUONG_|COV_|IFE_|BLR_|Q1_|MNP_|RO_|CT_|CAP_|FIRTH_|RBS_|FP_|HHAT_|Q2F_|CUENA_|FC_|PC_WORKERS)' | sed 's/^/  env /'; } >> "$STATUS"
 cd "$SRC" || exit 1
 if [ $DO_TESTS -eq 1 ]; then
   : > "$OUT/tests.log"

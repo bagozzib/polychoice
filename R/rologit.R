@@ -318,9 +318,14 @@ rank_test <- function(object, after = 1L) {
   df <- sum(!unid)
   delta <- as.vector(Rm %*% op$par)
   Vd <- Rm %*% V2 %*% t(Rm)
-  wald <- .pc_wald(delta, Vd)
-  if (is.na(wald)) warning("The covariance of the early-minus-late differences is singular (a coefficient at a boundary in one of the fits), so the Wald ",
-                           "statistic is NA; the likelihood-ratio row does not need it.", call. = FALSE)
+  ## the few-clusters rule of term_test(): a cluster covariance from G
+  ## clusters has rank at most G - 1
+  G_cl <- if (identical(type, "cluster") && !is.null(obs$cluster)) length(unique(obs$cluster)) else NULL
+  few <- .pc_few_clusters(df, G_cl)
+  wald <- if (few) NA_real_ else .pc_wald(delta, Vd)
+  if (few) .pc_wald_few_warning("the early-minus-late differences", df, G_cl)
+  else if (is.na(wald)) warning("The covariance of the early-minus-late differences is singular (a coefficient at a boundary in one of the fits), so the Wald ",
+                                "statistic is NA; the likelihood-ratio row does not need it.", call. = FALSE)
   out <- data.frame(test = c("Likelihood ratio", "Wald"), statistic = c(max(lr, 0), wald), df = df,
                     p.value = stats::pchisq(c(max(lr, 0), wald), df, lower.tail = FALSE), stringsAsFactors = FALSE)
   attr(out, "method") <- paste0("Stability of preferences across ranking stages (", if (after == 1L) "position 1" else paste0("positions 1-", after), " against later; ", n_late, " ranking(s) with later stages",

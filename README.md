@@ -3,7 +3,7 @@
 Multinomial choice models, the inflated multinomial logit, and tests of the
 independence of irrelevant alternatives (IIA), for R.
 
-**Status: version 0.1.0.** `DESIGN.md` in the
+**Status: version 0.1.1.** `DESIGN.md` in the
 [repository](https://github.com/bagozzib/polychoice) gives the scope, the
 parameterisation, the fixed definitions of every test, and the verification
 protocol.

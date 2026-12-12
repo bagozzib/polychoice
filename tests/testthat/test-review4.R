@@ -80,9 +80,9 @@ test_that("IIA battery: psd only on covariance-difference rows, Small-Hsiao sepa
   skip_on_cran()
   data(pa2006, package = "polychoice")
   m <- mnl(vote ~ canvass + phone + democrat + republican + age + female + voted2004, data = pa2006)
-  sh <- small_hsiao(m, splits = 1, seed = 1)          # split 1: the nonresponse equation separates in the first half
-  expect_true(all(sh$separated[sh$alternative != "nonresponse"]))
-  expect_false(sh$separated[sh$alternative == "nonresponse"])
+  sh <- small_hsiao(m, splits = 1, seed = 6)          # the first split drawn separates the nonresponse equation in a half, so another is drawn
+  expect_identical(unique(sh$draws), 2L)
+  expect_false(any(sh$separated)); expect_true(all(is.finite(sh$statistic)))
 })
 
 test_that("fit statistics under fixed effects: one null for the same model; lr_test() warns for short panels", {

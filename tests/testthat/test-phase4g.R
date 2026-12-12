@@ -15,8 +15,13 @@ test_that("Q1 and Q2 do not depend on the units or the centering of the covariat
   d2 <- transform(d, x1 = x1 * 1000, x2 = x2 / 365)
   d3 <- transform(d, x1 = as.numeric(scale(x1)), x2 = as.numeric(scale(x2)))
   ft <- lapply(list(d, d2, d3), function(dd) suppressWarnings(fp_tests(mnl(y ~ x1 + x2 + x3, data = dd))))
+  fj <- lapply(list(d, d2, d3), function(dd) suppressWarnings(fp_tests(mnl(y ~ x1 + x2 + x3, data = dd), tests = "cl", vcov = "joint")))
   for (k in 2:3) {
-    expect_equal(ft[[k]]$statistic, ft[[1]]$statistic, tolerance = 1e-6)
+    ## the difference form (default) divides by a small difference of two covariances (smallest positive
+    ## eigenvalue 0.001 of the whitened difference here, DESIGN.md Phase 5), which magnifies the fits'
+    ## convergence error into the fifth digit; the joint form is checked to 1e-6
+    expect_equal(ft[[k]]$statistic, ft[[1]]$statistic, tolerance = 1e-4)
+    expect_equal(fj[[k]]$statistic, fj[[1]]$statistic, tolerance = 1e-6)
     expect_identical(ft[[k]]$df, ft[[1]]$df)
     expect_equal(attr(ft[[k]], "details")$moment_rcond, attr(ft[[1]], "details")$moment_rcond, tolerance = 1e-4)
   }

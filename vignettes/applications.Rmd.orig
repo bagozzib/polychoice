@@ -128,8 +128,12 @@ variance-difference form rejects for two alternatives. That form over-rejects,
 and its joint form does not confirm them: nothing in the joint form rejects
 at 0.05 (the Small-Hsiao medians are descriptive). (The difference form's covariance
 difference is not positive semi-definite in a third row, which does not
-reject.) The composite-likelihood Hausman test of Fok and Paap rejects. The vignette *Testing IIA and
-specification* explains which forms to trust. A nested logit that puts
+reject.) Neither of Fok and Paap's tests rejects at 0.05: their
+composite-likelihood Hausman test gives 8.85 on 41 degrees of freedom, with a
+covariance difference that is not positive semi-definite, and their GMM test,
+the one they recommend, has p = 0.059. The package's joint form of the
+composite-likelihood contrast does reject (p = 0.006). The vignette *Testing
+IIA and specification* explains which forms to trust. A nested logit that puts
 Labour and the Alliance in one nest is a direct alternative:
 
 ```{r bes1987-nlogit}
@@ -188,9 +192,9 @@ term_test(mf, type = "lr")
 
 The interaction that carried the published conditional hypothesis is far
 from significant once the penalty keeps it finite, as Cook et al. conclude.
-The penalty is invariant to the choice of base alternative, and it shrinks the
-fitted probabilities towards equal shares, so they no longer average to the
-observed shares. `rologit()` takes `firth = TRUE` too, with tied rankings.
+The penalty is invariant to the choice of base alternative, and its fitted
+probabilities no longer average to the observed shares. `rologit()` takes
+`firth = TRUE` too, with tied rankings.
 
 ## Distance to the candidate, England 2010
 

@@ -81,7 +81,7 @@ test_that("Fok-Paap tests: degrees of freedom, CL estimate near the MLE, project
   fp <- fp_tests(m)
   expect_equal(fp$df, c(9L, 6 * 3 - 9))                                 # Q1: dim theta; Q2: M(p+q) - K with 6 pairs
   det <- attr(fp, "details")
-  expect_true(det$cl_converged); expect_true(is.finite(fp$statistic[2])); expect_lte(det$gmm_iterations, 50L)
+  expect_true(det$cl_converged); expect_true(is.finite(fp$statistic[2])); expect_true(det$gmm_converged)
   expect_lt(max(abs(det$theta_cl - coef(m))), 0.5)
   fpp <- fp_tests(m, gmm = "projected")
   expect_equal(fpp$df[2], fp$df[2]); expect_gt(fpp$statistic[2], 0)
@@ -98,7 +98,9 @@ test_that("Fok-Paap tests: degrees of freedom, CL estimate near the MLE, project
   ## the battery
   bat <- iia_tests(m, seed = 1)
   expect_s3_class(bat, "iia_battery")
-  expect_equal(nrow(bat), 4 + 4 + 4 + 2)
+  expect_equal(nrow(bat), 4 + 4 + 4 + 3)                                  # two Hausman-McFadden forms, Small-Hsiao, Q1 in two forms, Q2
+  expect_false(any(grepl("fitted", bat$test)))
+  expect_identical(bat$test[13:15], c("Fok-Paap CL Hausman (Q1, difference)", "Fok-Paap CL Hausman (Q1, joint)", "Fok-Paap GMM overidentification (Q2, cue)"))
 })
 
 test_that("Fok-Paap with alternative-specific covariates on TravelMode: base pairs give an overidentified GMM", {

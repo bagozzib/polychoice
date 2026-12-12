@@ -1,0 +1,38 @@
+replications 400, 207 s
+   G Q1_joint_reject_05 Q1_NA Q1_median HM_joint_reject_05 HM_NA HM_median
+   8             0.9175     0     95.02             0.5800     0     15.14
+   9             0.8225     0     43.39             0.5250     0     11.98
+  12             0.6150     0     18.11             0.3425     0      7.66
+  20             0.3275     0     10.06             0.1800     0      5.68
+  60             0.1100     0      7.45             0.1050     0      4.53
+ 200             0.0675     0      6.56             0.0525     0      4.20
+ 800             0.0575     0      6.56             0.0550     0      4.25
+Q1 has 7 degrees of freedom and the Hausman-McFadden test 5; chi-square medians 6.35 and 4.35; Monte Carlo standard error at 0.05: 0.0109
+Session: R version 4.6.1 (2026-06-24 ucrt)  polychoice 0.1.1 from C:/Users/bagoz/AppData/Local/pc_chain12/tmp/tmp.6tyGCZOCw5/lib/polychoice 
+build: 8e7167c938c7 
+R version 4.6.1 (2026-06-24 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26300)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] LC_COLLATE=English_United States.utf8 
+[2] LC_CTYPE=English_United States.utf8   
+[3] LC_MONETARY=English_United States.utf8
+[4] LC_NUMERIC=C                          
+[5] LC_TIME=English_United States.utf8    
+
+time zone: America/New_York
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] polychoice_0.1.1
+
+loaded via a namespace (and not attached):
+[1] httr_1.4.8     compiler_4.6.1 R6_2.6.1       tools_4.6.1    Rcpp_1.1.2    
+[6] texreg_1.39.5  Formula_1.2-6 

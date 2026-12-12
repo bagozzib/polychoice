@@ -8,9 +8,10 @@ fp_tests(
   object,
   pairs = c("all", "base"),
   tests = c("cl", "gmm"),
-  gmm = c("two-step", "iterated", "projected"),
-  vcov = c("joint", "difference"),
-  maxit = 50L
+  gmm = c("cue", "two-step", "iterated", "projected"),
+  vcov = c("difference", "joint"),
+  maxit = 200L,
+  base = NULL
 )
 }
 \arguments{
@@ -31,22 +32,34 @@ point.
 In \code{\link[=boot_pvalue]{boot_pvalue()}} a replicate that separates has fewer degrees of
 freedom than the observed statistic it is compared with.}
 
-\item{pairs}{\code{"all"} (default) or \code{"base"}.}
+\item{pairs}{\code{"all"} (default) or \code{"base"}; see Details.}
 
 \item{tests}{Which tests to compute: \code{"cl"}, \code{"gmm"}, or both (default).}
 
-\item{gmm}{\code{"two-step"} (default), \code{"iterated"}, or \code{"projected"}; see Details.}
+\item{gmm}{\code{"cue"} (default), \code{"two-step"}, \code{"iterated"}, or \code{"projected"}; see Details.}
 
-\item{vcov}{The covariance in \eqn{Q_1}: \code{"joint"} (default) or
-\code{"difference"}; see Details.}
+\item{vcov}{The covariance in \eqn{Q_1}: \code{"difference"} (default, Fok and Paap's) or
+\code{"joint"}; see Details.}
 
 \item{maxit}{Maximum number of weight-matrix updates for \code{gmm = "iterated"}.}
+
+\item{base}{For \code{pairs = "base"}, the alternative every pair includes (a
+label, or a position in the order of the alternatives); default the most
+chosen. Ignored, with a warning, for all pairs.}
 }
 \value{
 A data frame of class \code{"iia_test"} with one row per test:
 \code{test}, \code{statistic}, \code{df}, \code{p.value}, \code{psd}, and \code{pairs}. The attribute
-\code{"details"} holds the CL and GMM estimates and the reciprocal condition
-number of the moment covariance; on a separated fit also \code{q1_left_out} and
+\code{"details"} holds the CL estimate \code{theta_cl} and its covariance
+\code{vcov_cl} (with eq. 9's sensitivity for \code{vcov = "difference"}, the
+analytic one for \code{"joint"}), the GMM estimate \code{theta_gmm}, whether the
+GMM estimator reached its minimum (\code{gmm_converged}), \code{gmm_iterations}
+(the Gauss-Newton steps of the CUE run kept, the weight-matrix updates
+of the two-step and iterated estimators, 0 for projected), the base of
+the pairs (\code{base}), for CUE the value of the objective where the search
+from each start ended (\code{cue_minima}) and whether it reached a minimum
+there (\code{cue_converged}), and the rank and reciprocal condition number of the
+moment covariance; on a separated fit also \code{q1_left_out} and
 \code{q1_left_out_rank}, and \code{theta_cl} then equals the fit along the directions
 left out, where \code{vcov_cl} has no variance.
 }
@@ -60,55 +73,138 @@ that one of them is chosen, is a binary logit in the utility difference
 \details{
 \strong{Composite-likelihood Hausman test (Q1).} The pairwise composite
 likelihood estimator \eqn{\hat\theta_{CL}} maximizes the sum over pairs and
-cases of the binary logit log-likelihoods; its covariance is the Godambe
-sandwich. Under correct specification the MLE and the CL estimator are both
-consistent and only the MLE is efficient, so
+cases of the binary logit log-likelihoods. Under correct specification the
+MLE and the CL estimator are both consistent and only the MLE is
+efficient, so
 \eqn{Q_1 = (\hat\theta_{ML} - \hat\theta_{CL})'(V_{CL} - V_{ML})^{-1}(\hat\theta_{ML} - \hat\theta_{CL})}
 is chi-square on \eqn{\dim\theta} degrees of freedom (F&P eq. 18).
-Under the multinomial logit the composite-likelihood estimator is nearly
-efficient (its variance is within a few percent of the MLE's in most
-directions), so \eqn{V_{CL} - V_{ML}} is a small difference of two
-separately estimated matrices, and the sampling noise of the sandwich makes
-it indefinite in nearly every sample: in the package's simulations
-(\verb{verification/} in the development repository) it was never positive
-semi-definite, 44 percent of the statistics were negative, and the
-rejection rates were 0.033, 0.042, and 0.049 at the 1, 5, and 10 percent
-levels. The default \code{vcov = "joint"} therefore estimates the covariance of
-\eqn{\hat\theta_{ML} - \hat\theta_{CL}} directly, from the stacked
-influence functions \eqn{V_{ML} s^{ML}_i - H_{CL}^{-1} s^{CL}_i} of the two
-estimators (summed by cluster when the fit has a \code{cluster}), as the joint
-form of \code{\link[=hausman_mcfadden]{hausman_mcfadden()}} does; it is positive semi-definite by
-construction and its rejection rates in the same simulations were 0.015,
-0.062, and 0.112. \code{vcov = "difference"} is the formula of F&P eq. 18, for
-comparison with published values; \code{psd} reports whether its covariance
+\code{vcov = "difference"} (default) is Fok and Paap's statistic: \eqn{V_{ML}}
+is the inverse information and \eqn{V_{CL} = H^{-1} J H^{-1}} the Godambe
+sandwich with \eqn{J} the outer product of the case-level scores and
+\eqn{H} the sum over pairs and cases of the outer products of the
+pair-level scores (F&P eqs. 8-10), all sums over the cases, the form that
+reproduces their Table 5. The composite-likelihood estimator is
+nearly efficient under the multinomial logit, so \eqn{V_{CL} - V_{ML}} is a
+small difference of two separately estimated matrices and is often
+indefinite. Negative statistics are common: \code{psd} reports whether the
 difference was positive semi-definite, and the p-value refers
-\code{max(statistic, 0)} to the chi-square (a negative statistic is no evidence
-against the model).
+\code{max(statistic, 0)} to the chi-square, so a negative statistic gets
+p-value 1, as in Fok and Paap (2025, Section 3.3). They find the test
+oversized: at the 5 percent level it rejected a correct model 7 to 14
+percent of the time with all pairs and 8 to 11 percent with base pairs,
+more often in larger samples (their Table 3). \code{vcov = "joint"} instead
+estimates the covariance of \eqn{\hat\theta_{ML} - \hat\theta_{CL}}
+directly, from the stacked influence functions
+\eqn{V_{ML} s^{ML}_i - H_{CL}^{-1} s^{CL}_i} of the two estimators, with
+\eqn{H_{CL}} the analytic Hessian of the composite likelihood, as the joint
+form of \code{\link[=hausman_mcfadden]{hausman_mcfadden()}} does. It is positive semi-definite by
+construction, cluster-robust when the fit's covariance is clustered (the
+difference form takes the cases as independent), and conservative in the
+package's simulations.
 
 \strong{GMM overidentification test (Q2).} With moment conditions
 \eqn{E[(1\{y = j\} - \Lambda(V_j - V_m))\, 1\{y \in \{j, m\}\}\, \zeta] = 0}
 for every pair, instruments \eqn{\zeta = (x, w_j - w_m)}, the parameters are
 overidentified and Hansen's J statistic at the efficient GMM estimate is
 chi-square on (number of moments \eqn{-} number of parameters) degrees of
-freedom (F&P eq. 19). \code{gmm = "two-step"} (default) is Hansen's two-step
-estimator: the weight matrix is the inverse empirical covariance of the
-moments at the MLE (F&P eq. 15), the parameters are re-estimated under it,
-and the statistic is evaluated at that estimate with its own weight matrix.
-\code{gmm = "iterated"} repeats the update until the estimate stops moving, as
-Fok and Paap do; with many moments relative to the sample the iteration can
-fail to settle (a warning is issued and the last iterate is used), which is
-why it is not the default. \code{gmm = "projected"} evaluates the moments at the
-MLE and projects out the estimated directions (Newey's conditional-moment /
-C form), which has the same asymptotic distribution without a GMM
-optimization. All three have the same degrees of freedom. With case-specific
-covariates only, the overidentifying restrictions carry information only
-through the covariates (Fok and Paap 2025, Section 2.2): with few or weak
+freedom (F&P eq. 19). \code{gmm = "cue"} (default) is the continuously updated
+estimator (Hansen, Heaton and Yaron 1996): the weight matrix is the
+inverse empirical covariance of the moments (F&P eq. 15) at the parameters
+themselves, and \eqn{Q_2} is the minimum of the objective. It reproduces
+the GMM estimates and \eqn{Q_2} statistics of Fok and Paap's Table 5 to
+every printed digit; their text describes the iterated estimator below,
+which does not. The search starts from the MLE and from the two-step
+estimate and keeps the lower minimum. Where the two reach different
+minima, a warning gives both. Where neither reaches a minimum, \eqn{Q_2}
+is \code{NA}, with a warning: the search can run toward extreme
+estimates, at which the moments of most cases vanish, as with base pairs
+against an alternative that is almost never chosen, or end where the
+moment covariance is nearly singular, as in 2 to 4 percent of samples
+drawn from the multinomial logit fitted to \code{pa2006}. Where one
+does not converge and gets lower than the other's minimum, a warning says
+so. The objective can have several minima, some where the moment
+covariance is nearly singular; a search from two starts does not
+guarantee the lowest. A run counts as converged only where the exact
+Hessian, differenced from the exact gradient, is positive definite by
+more than its error from the differencing; that does not exclude minima
+where the moment covariance is nearly singular. \code{gmm = "two-step"} is
+Hansen's two-step estimator: the weight matrix is evaluated at the MLE, the
+parameters are re-estimated under it, and the statistic is evaluated at
+that estimate with its own weight matrix. That statistic is the
+continuously updated objective at an estimate that does not minimize it,
+so it is at least that objective's minimum, and it rejects more often: in
+the package's checks (four alternatives, 1,000 cases, 9 degrees of
+freedom, a correct model), 12.2 percent of the time at the 5 percent level
+against 3.6 percent for the continuously updated statistic and 1.4 percent
+for the projected form below. \code{gmm = "iterated"} repeats that
+update until the estimate stops moving, at most \code{maxit} times, as Fok and
+Paap's text describes. The iteration need not settle: it can cycle among
+a few points even under a correct model (in the package's size study on
+Fok and Paap's first design, in 3,752 of 10,000 samples of 400 cases and
+568 of 10,000 of 10,000 cases), and more
+so with thinly chosen pairs or a misspecified model. A warning is then
+issued and the last iterate is used.
+\code{gmm = "projected"} evaluates the moments at the MLE and projects out the
+estimated directions (Newey's conditional-moment / C form), which has the
+same asymptotic distribution without a GMM optimization. The two-step and
+iterated estimators minimize each objective by damped Newton steps, the
+continuously updated one by damped Gauss-Newton steps (then BFGS); each
+reports in
+\code{details$gmm_converged} whether it reached the minimum; a warning says when
+it did not. All four have the same degrees of freedom. With case-specific
+covariates only, the overidentifying restrictions come from using more
+than \eqn{J - 1} pairs and carry information only through the covariates
+(with intercepts alone the model is saturated): with few or weak
 covariates the moment covariance is near singular and the test has little
 power; its reciprocal condition number is reported. Where the moments are
 linearly dependent (one binary covariate, say) the moment covariance is
-singular: the statistic is then computed on its generalized inverse, its
+singular: the statistic is then computed on its column space, its
 degrees of freedom are the rank of the moment covariance minus the number
 of parameters, and a warning says so.
+
+\strong{Pairs.} All pairs (default) avoids a choice among them. Base pairs are
+the \eqn{J - 1} pairs of every alternative with one base, by default the
+most chosen alternative (the largest weighted count of choices; the first
+in the order of the alternatives on a tie), as in Fok and Paap's
+simulations and application (they derive it as a heuristic, Appendix
+A.1). A pair's cases are those with both alternatives available, so where
+choice sets vary the default is the most chosen of the alternatives
+available in every case, if there is one. \code{base} names another, by label
+or by position in the order of the alternatives. The estimates are
+reported in the model's own parametrization, whatever the base of the
+pairs. Fok and Paap assume a fixed choice set; with varying ones each pair
+uses the cases where both its alternatives are available.
+
+\strong{Clustered data.} Fok and Paap take the cases as independent, as Q1's
+difference form does. On a fit whose covariance is clustered
+(\code{se = "cluster"}), the package's joint form of Q1 sums the influence
+functions by cluster, and Q2's moment covariance is that of the cluster
+sums of the moments (uncentered, as in F&P eq. 15). Their chi-square
+references hold as the number of clusters \eqn{G} grows. Q1's joint
+covariance has rank at most \eqn{G - 1} (the influence functions sum to
+zero), so where \eqn{G} is not larger than the number of coefficients
+compared, Q1 is \code{NA}, with a warning. With \eqn{G} only a few times that
+number it rejects well above the nominal level: in the package's checks,
+with 7 coefficients compared and the cases independent, 33 percent of the
+time at the 5 percent level with 20 clusters and 11 percent with 60.
+\eqn{Q_2} cannot exceed
+\eqn{G}, since it is \eqn{1'P1} with \eqn{1} a vector of \eqn{G} ones and
+\eqn{P} the projection onto the span of the moments' cluster sums (each a
+vector over the clusters). It is \code{NA}, with a warning, where the cluster
+sums do not span the moments: where \eqn{G} is not larger than the number
+of linearly independent moments, or some moments vary in few clusters. A
+note gives the smallest p-value it can reach when that is above 0.001.
+The uncentered covariance reproduces Fok and Paap's statistic when every
+case is its own cluster. Centering it at the mean of the cluster sums
+would turn the statistic at a given estimate into \eqn{Q_2 G / (G - Q_2)},
+which has no ceiling; the continuously updated estimate is the same
+either way. With few clusters the chi-square reference of the uncentered
+\eqn{Q_2} is conservative, and that of the centered value rejects too
+often. In a linear Gaussian benchmark, where \eqn{Q_2 / G} has the
+Beta(df/2, (G - df)/2) distribution, the chi-square test at the 5 percent
+level with 9 degrees of freedom rejects 0.2 percent of the time with 20
+clusters and 3.5 percent with 60, and the centered value 47 and 14
+percent.
 
 \strong{Units of the covariates.} Where they are computed, neither statistic depends on the units of the
 covariates, on their centering, or on a factor's reference level. The
@@ -134,8 +230,8 @@ set.seed(1)
 d <- rmnl(1500, beta = cbind(b = c(0.5, -1, 0.8), c = c(-0.3, 0.6, -0.5), d = c(0.1, 0.3, 0.9)))
 m <- mnl(y ~ x1 + x2, data = d)
 fp_tests(m)
-fp_tests(m, gmm = "projected")
-fp_tests(m, gmm = "iterated")
+fp_tests(m, tests = "cl", vcov = "joint")
+fp_tests(m, tests = "gmm", gmm = "two-step")
 }
 \references{
 Fok, D. and Paap, R. (2025). New misspecification tests for multinomial
@@ -148,6 +244,10 @@ likelihood methods. \emph{Statistica Sinica}, 21, 5-42.
 Hansen, L.P. (1982). Large sample properties of generalized method of
 moments estimators. \emph{Econometrica}, 50, 1029-1054.
 \doi{10.2307/1912775}
+
+Hansen, L.P., Heaton, J. and Yaron, A. (1996). Finite-sample properties of
+some alternative GMM estimators. \emph{Journal of Business and Economic
+Statistics}, 14, 262-280. \doi{10.1080/07350015.1996.10524656}
 }
 \seealso{
 \code{\link[=hausman_mcfadden]{hausman_mcfadden()}}, \code{\link[=small_hsiao]{small_hsiao()}}, \code{\link[=iia_tests]{iia_tests()}}
