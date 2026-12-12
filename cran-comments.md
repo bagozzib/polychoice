@@ -19,12 +19,12 @@ resubmission carries those changes with the requested ones.
 * local Windows 11, R 4.6.1: R CMD check --as-cran, 0 errors, 0 warnings,
   3 notes (the one below, and two that are properties of the local machine:
   pandoc and the 'V8' package are not installed).
-* win-builder R-devel: [FILL: on the 0.1.1 tarball]; installation
-  49 s, check 275 s (examples 26 s, tests 99 s).
-* win-builder R-release: [FILL: on the 0.1.1 tarball]; installation 49 s, check
-  239 s (examples 27 s, tests 100 s).
-* [FILL: rerun on 0.1.1] GitHub Actions (r-lib/actions): ubuntu-latest (R release, devel,
-  oldrel-1), macOS-latest (release), windows-latest (release), all passing
+* win-builder R-devel (2026-12-10 r91053 ucrt): 1 note (below); installation
+  89 s, check 466 s (examples 33 s, tests 171 s).
+* win-builder R-release (R 4.6.2): 1 note (below); installation 81 s, check
+  413 s (examples 32 s, tests 190 s).
+* GitHub Actions (r-lib/actions): ubuntu-latest (R release, devel, oldrel-1),
+  macOS-latest (release), windows-latest (release), all passing
   with the full test suite (NOT_CRAN = "true").
 * clang-ASAN and clang-UBSAN (the R-hub containers, on GitHub Actions) on
   the 'C++' likelihoods, with every vignette rendered: no sanitizer
@@ -46,12 +46,12 @@ resubmission carries those changes with the requested ones.
 * The likelihoods of the seven estimators and their gradients are compiled
   'C++' (Rcpp), built with R's default C++ standard (there is no
   src/Makevars); no system requirements.
-* The examples run in about 27 s on win-builder (about 90 s locally with
+* The examples run in about 33 s on win-builder (about 97 s locally with
   \donttest{}); the examples in \donttest{} are the parametric-bootstrap
   calibrations (boot_lr_test, boot_pvalue), the likelihood-ratio form of
   captivity_test, the published-application fits on `pa2006` and `pres2004`,
   the inflated fit on `fluvax`, and the IIA battery on `bes1987`.
-  The CRAN-visible test suite runs in about 100 s; the full suite
+  The CRAN-visible test suite runs in 170 to 190 s on win-builder; the full suite
   (NOT_CRAN = "true", with the published-application replications and the
   bootstrap calibrations) runs locally and on GitHub Actions. The five
   vignettes are precomputed, so their code is not run at check time.
